@@ -137,7 +137,7 @@ $`P_t`$ in eight T layers with $`O(J)`$ T gates and private bits.
 
 We need the addition $`F_c`$ of $`L_c(Y,X)`$ at the input block
 label. If $`K=1`$ use $`P_0`$ directly. Otherwise follow the
-[two traversals of §8.5](08-counts.md#85-selecting-a-block-of-a-truth-table).
+[two traversals of §8.5](08-counts.md#two-traversals-remove-the-unknown-controls).
 
 At a leaf with selector bit $`h`$, run $`P_t`$ on a separate
 arbitrary word $`e`$ and let $`C`$ add $`he`$ into $`z`$. Execute
@@ -151,25 +151,12 @@ needs the extra control. Its $`u`$ Toffolis share $`h`$ and use
 one private phase bit per output as above. Thus each leaf still
 costs $`O(1)`$ T layers and $`O(J)`$ work.
 
-Let $`r=\log_2 K`$ and let $`w_i`$ be the original stack bits.
-On a path to $`t`$ write $`\lambda_i=[c_i=t_i]`$. In the first
-depth-first traversal the edge updates give
-
-```math
-\begin{aligned}
-v_1&=w_1\oplus\lambda_1,\\
-v_i&=w_i\oplus v_{i-1}\lambda_i
-\qquad (2\le i\le r).
-\end{aligned}
-```
-
-Use $`h=v_r`$ at the leaf. Reverse each edge update on leaving
-its subtree. Follow by the actual inverse of the traversal omitting
-the first-level updates. Its path values start with $`v'_1=w_1`$,
-so $`v_r\oplus v'_r=\prod_i\lambda_i=[c=t]`$. Each leaf
-preserves both banks and the stack. Thus the additions commute,
-the stack returns and precisely the selected block contributes.
-The edge operations cost $`O(K)`$ gates altogether.
+Each leaf preserves the address, both banks and the selector stack.
+The word additions therefore commute, and the same selector controls
+all $`u`$ bits. At leaf $`t`$, the two selector values of §8.5 satisfy
+$`v_r\oplus v'_r=[c=t]`$ for $`r=\log_2 K`$. The two visits together
+add $`[c=t]L_t(Y,X)`$ to $`z`$. The traversals restore all $`r`$ stack
+bits and cost $`O(K)`$ gates for the edge updates.
 
 Let $`A`$ toggle $`Y`$ by $`e_a`$ and $`B'`$ toggle $`X`$ by $`e_{b'}`$.
 Run chronologically
@@ -368,6 +355,45 @@ for inverse visits. Each address and layer index has $`O(n+k)`$
 bits. Together with the scalar schedule of §8.10 this gives
 $`N\,\mathrm{poly}(n+k)`$ bit operations outside the synthesis of
 the one-qubit words.
+
+### An optimal-length input
+
+The working precision need not be the storage cost per amplitude.
+Take $`t=15`$ for Theorem 4 or $`t=k+12`$ for Theorem 5, and set
+$`h=\lceil(n+1)/2\rceil`$. Supply the $`2N`$ real coordinates as
+integers $`z_i`$ in units of $`2^{-h-t}`$, accurate to one such unit.
+The decoded vector $`y`$ satisfies $`\|y-\psi\|_2\le2^{-t}`$.
+
+For each integer write its sign, the low $`t`$ bits of its magnitude
+and the remaining quotient in unary with a terminator. Even a target
+concentrated on a few coordinates fits the bound, since
+
+```math
+ \sum_i\lfloor |z_i|/2^t\rfloor
+ \le 2^h\sum_i|y_i|
+ \le 2^h\sqrt{2N}(1+2^{-t})=O(N).
+```
+
+To use the existing compiler, target $`y/\|y\|_2`$. On its usual grid
+with $`n+t`$ fractional bits supply the signed integers
+
+```math
+ \mathrm{sgn}(z_i)
+ \left\lfloor\sqrt{\frac{2^{2(n+t)}z_i^2}{\sum_j z_j^2}}\right\rfloor .
+```
+
+Integer division followed by integer square root suffices. Each sample
+meets the original component guarantee for this normalized target.
+The additional vector error is at most $`2^{1-t}`$. In
+[§3.5](03-state-preparation.md#35-selection-and-resource-accounting) the resulting bound is
+$`(631+4)/65536<1/64`$. In [§10.5](10-precision.md#105-error-on-the-full-register)
+the three original terms sum to at most
+$`(2^{-10}+2^{-8})2^{-k}`$, leaving room for $`2^{-k-11}`$.
+
+Thus $`O(N)`$ or $`O(Nk)`$ input bits suffice, respectively, with
+$`N\,\mathrm{poly}(n+t)`$ decoding time. The [cap bound](13-lower-bounds.md#131-counting-at-every-width)
+requires $`\Omega(Nk)`$ bits in the worst case for any description
+selecting a circuit at error $`2^{-k}`$. Take $`k=6`$ for fixed error.
 
 ## 12.6. Deterministic synthesis time
 

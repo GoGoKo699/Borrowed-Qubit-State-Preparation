@@ -6,20 +6,26 @@ matrix of correlations with the borrowed register. The larger that register
 is, the larger the matrix we can test. Taking its determinant offsets the
 extra gates that fit in a wide T layer.
 
-We prove the converse of [Theorem 5](02-results.md#26-precision-and-workspace)
-and the lower bound in
-[Theorem 6](02-results.md#27-the-cost-of-initialization). The latter needs
-only §§13.2–13.4. It uses a single specified input and target, with no
-counting of states.
+Both [Theorem 5](02-results.md#26-precision-and-workspace) and
+[Theorem 6](02-results.md#27-the-cost-of-initialization) use the same weak
+test. Entangle the borrowed register maximally with a reference, start
+the other wires at zero and discard any initialized helpers at the end.
+The output, borrowed register and reference together must be within trace
+distance $`2^{-k}`$ of the target tensored with the original entangled pair.
+
+For the fixed witness, §§13.2–13.4 evaluate one determinant at a rational
+point. A typical target has no such distinguished expectation. Section 13.5
+instead uses the roots of the characteristic polynomial. Approximate return
+puts many roots close to the desired expectation. A small denominator then
+forces a root to repeat so often that only a short list of values is possible.
 
 ## 13.1. Counting at every width
 
 Put $`A=Nk`$, $`q=n+B`$, $`W_k=\min(q,\sqrt A)`$ and $`\epsilon=2^{-k}`$.
-Allow every auxiliary wire to start in zero and all helpers to be discarded.
-This also tests a circuit that returns borrowed wires exactly, since zero is a
-legal borrowed input. Measure output error by trace distance, half the trace
-norm of the difference of density matrices. Vector error at most $`\epsilon`$
-suffices for this test.
+For counting, keep just the output and trace out everything else. The
+circuit sees $`n+a`$ zero wires and $`b`$ maximally mixed wires, where
+$`a+b=B`$ after padding with idle wires. Contractivity gives output trace
+distance at most $`\epsilon`$. This step alone requires no return promise.
 
 A ball of pure states of trace radius $`u`$ about a fixed ray has Haar
 probability $`u^{2(N-1)}`$. The squared overlap has the
@@ -32,26 +38,29 @@ measure at most
 (2\epsilon)^{2(N-1)}\le 2^{-5A/6}
 ```
 
-for $`k\ge6`$. The two descriptions of
-[§8.9](08-counts.md#89-a-common-hard-target-across-budgets) determine every
-output Pauli expectation even when auxiliary wires are traced out.
+for $`k\ge6`$. Adapt the records of
+[§8.9](08-counts.md#89-a-common-hard-target-across-budgets) to this input.
 
-* For $`q\le\sqrt A`$, move the Clifford gates to the end. Record the signed
-  Paulis of the $`t`$ rotations, then the inverse Clifford images of the
-  $`2n`$ output generators. Allowing up to $`t`$ rotations costs at most
-  $`1+(2q+1)(t+2n)`$ bits. Idle wires pad a smaller circuit to width $`q`$.
-* For all larger widths together, record pairwise commutation bits, a binary
-  basis of the kernel of the X masks, and the phase on the zero input of each
-  ordered basis product. Outside the kernel the expectation vanishes. Inside,
-  multiply diagonal basis products and use the commutation bits to restore the
-  chosen order. These $`O((t+2n)^2)`$ bits suffice independently of width.
+* For $`q\le\sqrt A`$ record the input type of each helper. Move the
+  Cliffords to the end, then record the signed axes of the $`t`$ Pauli
+  rotations and the inverse Clifford images of the $`2n`$ output
+  generators. This takes $`O(q(t+2n))`$ bits, including the types.
+* For all larger widths together record pairwise commutation bits and a
+  basis of the kernel of the map sending a binary selection of factors
+  to the product's X mask on **all** sites and Z mask on **borrowed** sites.
+  We store only the basis. A product has nonzero expectation precisely
+  in this kernel. It is then diagonal and acts as identity on the mixed wires up to a phase.
+  Store that phase on the zero string for each basis product. Multiplying
+  them and restoring the order using commutation bits recovers every
+  expectation in the Pauli expansion from $`O((t+2n)^2)`$ bits.
 
 The first record has fewer than $`A/2`$ bits for $`t\le cA/q`$, and the second
 for $`t\le c\sqrt A`$, with $`c>0`$ small and $`A`$ large. Here
 $`n/\sqrt A=o(1)`$ uniformly as $`A\to\infty`$.
 
 For $`s`$ elementary gates, record the word in $`O((s+1)\log(q+2))`$ bits at
-small widths. At large widths rename auxiliary wires by first use. At most
+small widths. Include one input-type bit per used helper.
+At large widths rename auxiliary wires by first use. At most
 $`2s`$ occur, so replace $`q`$ in the logarithm by $`n+2s`$. For $`s\le A`$
 this logarithm is $`O(\log(\sqrt A+2))`$. The same cap estimate excludes
 $`s\le c'A/\log(W_k+2)`$ for small enough $`c'>0`$.
@@ -273,69 +282,123 @@ nothing to discard.
 **Why test the reference?** Applying Z to one half of a Bell pair preserves
 both marginal states but makes the joint state orthogonal to the original.
 Checking just the returned marginal cannot justify the matrix estimate in this
-proof. The general Haar argument below still uses exact return.
+proof. The same joint estimate drives the typical-target argument below.
 
-## 13.5. Exact return and a column of the density matrix
+<a id="135-exact-return-and-a-column-of-the-density-matrix"></a>
 
-Now let $`n`$ vary. For the preparation input assume that
-$`F|w\rangle=|\chi\rangle|w\rangle`$ for every borrowed input and one fixed
-vector on output and initialized helpers. This follows from the full return
-condition in [Section 2](02-results.md). Let $`\rho_0`$ be the reduced output
-after discarding the helpers. For every output Pauli $`P`$ the matrix in §13.3
-is exactly
+## 13.5. Approximate return for typical targets
 
-```math
-C=zI_r,\qquad z=\mathrm{Tr}(P\rho_0).
-```
-
-The lemma gives $`\pi_2^J z^r\in\mathbb Z[\sqrt2]`$, hence
-$`\pi_2^m z\in\mathbb Z[\sqrt2]`$ for $`m=\lfloor J/r\rfloor`$. To see the
-rounding, for nonzero $`z=u+v\sqrt2`$ with dyadic $`u,v`$ use
+Suppose $`k\ge128n`$. For an output Z string $`P`$, put
+$`z=\langle\psi|P|\psi\rangle`$. Exact return would give a scalar
+correlation matrix, with the actual output expectation repeated on the
+diagonal. Under our weaker test §13.3 gives only
 
 ```math
-\begin{aligned}
-\nu(z)&=\nu_2(z\,\sigma z)\\
-&=\min\{2\nu_2(u),1+2\nu_2(v)\}.
-\end{aligned}
+ \|C-zI_r\|_{\rm F}\le 2\epsilon\sqrt r,\qquad
+ \|C\|_{\rm F},\ \|\sigma C\|_{\rm F}\le\sqrt r .
 ```
 
-Here $`\nu_2`$ is the exponent of two, with value $`+\infty`$ at zero. When
-both terms are nonzero, the two valuations in $`u^2-2v^2`$ have opposite
-parity. Thus $`\nu`$ is integer-valued, is additive on products, equals one on
-$`\pi_2`$ and is nonnegative exactly on the integral elements of this ring.
-The assertion for zero is immediate.
+**Claim.** If $`J/r\le k/64`$, there is a list of at most $`2^{k/2}`$
+real numbers, depending only on $`k`$, that comes within $`4\epsilon`$
+of every such $`z`$. The list works for all circuits and all workspace
+allocations with this bound on $`J/r`$.
 
-Expand each matrix unit in the Pauli basis. Each real and imaginary part of a
-density entry belongs to
+### A repeated root near the target
+
+Each coefficient of $`p(X)=\det(XI_r-C)`$ is a signed sum of principal
+minors. By §13.2 the same $`(\sqrt2)^J`$ clears them all. Multiplying
+by the conjugate polynomial gives
 
 ```math
-2^{-n}\pi_2^{-m}\mathbb Z[\sqrt2].
+ F(X)=2^J p(X)(\sigma p)(X)\in\mathbb Z[X].
 ```
 
-Both embeddings are bounded by one because the conjugate circuit is unitary
-too. If $`m\le m_0=\lfloor k/16\rfloor`$, use the common finer lattice with
-exponent $`m_0`$. Adding and subtracting the two embeddings shows that both
-integer coordinates have magnitude at most $`2^{n+m_0/2}`$.
+Indeed the product after clearing is invariant under $`\sigma`$ and
+differs from $`F`$ by at most a sign. Write $`m=2r`$ and list the
+roots $`\alpha_1,\ldots,\alpha_m`$ with multiplicity. Unitary Schur
+triangularization bounds the sum of squared eigenvalue moduli by the
+squared Frobenius norm, also for a nonnormal matrix. Applying this to
+$`C,\sigma C`$ gives $`\sum_i|\alpha_i|^2\le m`$. Applying it to
+$`C-zI_r`$ puts at least $`3r/4`$ roots of $`p`$ within $`4\epsilon`$
+of $`z`$.
 
-For $`k\ge64n`$, take $`j`$ maximizing $`|\psi_j|`$ for the target. Trace
-distance at most $`\epsilon`$ implies operator norm error at most $`\epsilon`$
-because the difference of density operators is traceless Hermitian. Thus
-$`\rho_0|j\rangle`$ is within $`\epsilon`$ of
-$`\overline{\psi_j}|\psi\rangle`$, whose length is at least $`1/\sqrt N`$.
-Normalizing the column recovers a ray within trace distance
-$`2\sqrt N\,\epsilon`$. This holds even for a mixed output.
-
-The index and that column cost at most
+Repeated roots make an ordinary discriminant vanish. Instead shift one
+copy of $`F`$ by an indeterminate $`t`$. The
+[Sylvester determinant](../REFERENCES.md#counting-and-arithmetic) has
+integer coefficients and the product formula
 
 ```math
-n+2N(m_0+2n+4)<Nk/2
+ \mathrm{Res}_X(F(X),F(X+t))
+ =2^{2mJ}\prod_{i,j}(t+\alpha_i-\alpha_j).
 ```
 
-bits. Each recovered ray covers a cap of mass at most $`2^{-N(k-1-n/2)}`$. One
-union bound suffices for every width and every split into initialized and
-borrowed work, since the lattice depends only on $`n,k`$. Thus outside a set
-of measure $`2^{-\Omega(Nk)}`$ we have $`m=\Omega(k)`$. Using §13.2 and
-$`T\le qD_T`$ gives
+Every equal pair contributes exactly one factor of $`t`$. The first
+nonzero coefficient has absolute value at least one, so
+
+```math
+ \prod_{\alpha_i\ne\alpha_j}|\alpha_i-\alpha_j|\ge 2^{-4rJ}.
+```
+
+These are ordered pairs of indices, retaining all multiplicities.
+If every root in the disk has multiplicity less than $`r/2`$, more
+than $`r^2/8`$ ordered unequal pairs lie in the disk. Indeed, each of
+at least $`3r/4`$ indices has more than $`r/4`$ partners of different
+value there. Each such distance is at most $`8\epsilon`$. To bound the remaining factors, the average of
+$`|\alpha_i-\alpha_j|^2`$ over all pairs is at most two, by expanding
+the square. By the arithmetic–geometric mean inequality,
+
+```math
+ \prod_{i,j}\sqrt{1+|\alpha_i-\alpha_j|^2}
+ \le 3^{m^2/2}\lt 2^{4r^2}.
+```
+
+These factors are all at least one. Thus
+$`2^{-4rJ}\le 2^{4r^2}(8\epsilon)^{r^2/8}`$, impossible since
+$`4-(k-3)/8\lt-k/16`$ for $`k\ge128`$ and $`J/r\le k/64`$.
+Some root in the disk therefore has multiplicity $`u\ge r/2`$.
+
+### From one root to a short list
+
+Let $`g`$ be its primitive integer minimal polynomial with positive
+leading coefficient. By Gauss's lemma $`g^u`$ divides $`F`$ in
+$`\mathbb Z[X]`$. Thus $`\deg g\le m/u\le4`$ and its leading coefficient
+is at most $`2^{J/u}\le2^{k/32}`$. Every conjugate also occurs at least
+$`u`$ times, so its modulus is at most $`\sqrt{m/u}\le2`$. Expanding
+the factors bounds each coefficient by $`3^4\,2^{k/32}`$.
+
+Take real parts of all roots of all nonconstant integer polynomials
+satisfying these degree and coefficient bounds. There are at most
+
+```math
+ 4(163\cdot 2^{k/32})^5\le 2^{42+5k/32}\le 2^{k/2}
+```
+
+list entries. Taking a real part preserves the required accuracy, proving
+the claim.
+
+### The Haar probability
+
+The $`N-1`$ nonidentity Z expectations and the known identity expectation
+one are the Walsh transform of the probabilities $`p_x=|\psi_x|^2`$.
+The inverse averages signed terms. Choosing one list entry for each
+nonidentity expectation thus determines every $`p_x`$ to within
+$`4\epsilon`$. No phase reconstruction is needed.
+
+For complex Haar measure the first $`N-1`$ probabilities have density
+$`(N-1)!`$ on the simplex. This follows by normalizing independent
+exponentials, the squared moduli of complex Gaussian coordinates.
+Each choice of list entries restricts the first $`N-1`$ coordinates
+to a box of side $`8\epsilon`$. A union over these boxes gives probability
+at most
+
+```math
+ (N-1)!\,(8\epsilon\,2^{k/2})^{N-1}
+ \le 2^{-k(N-1)/4}.
+```
+
+Here $`n+3\le k/4`$. This one union covers all widths and splits into
+initialized and borrowed work. Outside the exceptional set,
+$`J/r>k/64`$. Section 13.2 and $`T\le qD_T`$ therefore give
 
 ```math
 \begin{aligned}
@@ -345,9 +408,10 @@ D_T&=\Omega(k/\sqrt{(n+a)q}).
 \end{aligned}
 ```
 
-For $`k<64n`$ these orders follow from §13.1 since $`\sqrt{Nk}=\Omega(k)`$ and
-$`D_T\ge1`$. Intersecting the two high-probability sets proves Theorem 5. For
-growing $`n`$ a further union over all integers $`k\ge6`$ leaves exceptional
-measure $`2^{-\Omega(N)}`$.
+For $`k\lt128n`$, §13.1 already gives $`T=\Omega(\sqrt{Nk})=\Omega(k)`$
+and $`D_T\ge1`$. Since $`k/(n+a)`$ is bounded, these imply the same
+three estimates. Intersecting the two high-probability sets proves
+Theorem 5. A further union over all integers $`k\ge6`$ leaves exceptional
+measure $`2^{-\Omega(N)}`$ as $`n`$ grows.
 
 [Next · What initialization buys](14-initialization.md)

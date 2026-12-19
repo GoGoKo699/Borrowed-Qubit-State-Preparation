@@ -7,6 +7,7 @@ and suffix without materializing an exponential list of minterms per XOR.
 """
 
 from itertools import product
+from math import isqrt
 import unittest
 
 import numpy as np
@@ -128,6 +129,35 @@ class CompileStateTests(unittest.TestCase):
             target[:len(target) // 2] = (1 - 1j) / (1 << (n + 18))
             target /= np.linalg.norm(target)
             self.check_program(target, paired, expand=False)
+
+    def test_short_descriptions_feed_the_same_compiler(self):
+        # §12.5. Include a large unary quotient and both signs.
+        for n in (1, 4, 7):
+            for target in (random_target(n, 672 + n), -1j * np.eye(1, 1 << n)[0]):
+                h, t = (n + 2) // 2, 15
+                z = [int(x * (1 << (h+t))) for v in target for x in (v.real, v.imag)]
+                stream = "".join(str(int(x < 0)) + format(abs(x) % (1 << t), f"0{t}b")
+                                 + "1" * (abs(x) >> t) + "0" for x in z)
+                self.assertLessEqual(len(stream), (2*t + 8) * (1 << n))
+                pos, recovered = 0, []
+                for _ in range(2 << n):
+                    stop = stream.index("0", pos + t + 1)
+                    high = stop - (pos + t + 1)
+                    low = int(stream[pos+1:pos+t+1], 2)
+                    recovered.append((-1)**int(stream[pos]) * ((high << t) + low))
+                    pos = stop + 1
+                self.assertEqual((recovered, pos), (z, len(stream)))
+                scale = 1 << (n+t)
+                total = sum(x*x for x in recovered)
+                fine = [(-1 if x < 0 else 1)*isqrt((scale*x)**2 // total)
+                        for x in recovered]
+                for x, y in zip(z, fine):
+                    self.assertLessEqual(y*y*total, (scale*x)**2)
+                    self.assertLess((scale*x)**2, (abs(y)+1)**2*total)
+                samples = list(zip(fine[::2], fine[1::2]))
+                program = compile_state(samples, output_only=True)
+                state = replay(program, n, output_only=True, expand=False)
+                self.assertLess(np.linalg.norm(state[:, 0, 0] - target), 635 / 65536)
 
     def test_reject_bad_lengths_numerators_and_norms(self):
         scale = 1 << 16

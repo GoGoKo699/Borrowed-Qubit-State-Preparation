@@ -27,7 +27,7 @@ def dense_word(paulis, word):
     return result
 
 
-def compress(paulis):
+def compress(paulis, borrowed=0):
     """Brute-force the kernel basis on small instances. Keep only bits and phases."""
     # Appending P_j to an ordered word crosses all present P_i with i > j.
     crosses = [
@@ -35,12 +35,14 @@ def compress(paulis):
             if np.allclose(paulis[i] @ p, -p @ paulis[i]))
         for j, p in enumerate(paulis)
     ]
-    # A Pauli product has zero X support iff it sends |0> to a phase times |0>.
+    # Average the diagonal over the last wires. This vanishes for a Z
+    # on a mixed site as well as for an X mask anywhere.
+    d = 1 << borrowed
     span, basis = {0}, []
     for mask in range(1, 1 << len(paulis)):
         if mask in span:
             continue
-        moment = dense_word(paulis, indices(mask))[0, 0]
+        moment = dense_word(paulis, indices(mask)).diagonal()[:d].mean()
         if abs(moment) > 0.5:
             phase = min((1, -1, 1j, -1j), key=lambda z: abs(z - moment))
             basis.append((mask, phase))
@@ -86,6 +88,17 @@ class WidthCountingTests(unittest.TestCase):
             for word in product(range(len(paulis)), repeat=length):
                 self.assertEqual(moment(word), dense_word(paulis, word)[0, 0])
 
+    def test_mixed_wire_kernel(self):
+        paulis = [np.kron(p, q) for p, q in
+                  ((I, Z), (Z, Z), (Y, Y), (X, X), (Z, I))]
+        moment = decoder(*compress(paulis, borrowed=1))
+        self.assertEqual(moment([0]), 0)
+        self.assertEqual(moment([0, 1]), 1)
+        for length in range(5):
+            for word in product(range(len(paulis)), repeat=length):
+                dense = dense_word(paulis, word)
+                self.assertEqual(moment(word), (dense[0, 0] + dense[1, 1]) / 2)
+
     def test_pulled_back_output_generators(self):
         h0, h1 = np.kron(H, I), np.kron(I, H)
         s0, s1 = np.kron(S, I), np.kron(I, S)
@@ -129,10 +142,11 @@ class WidthCountingTests(unittest.TestCase):
                 self.assertAlmostEqual(actual, expected, places=12)
 
     def test_address_characters_of_kernel_products(self):
-        # Two address wires, one zero payload, one unused borrowed wire.
-        paulis = [np.kron(np.kron(p, q), np.kron(t, I)) for p, q, t in
-                  ((X, I, Z), (Y, I, Z), (Z, X, X), (I, Y, X), (Z, Z, I))]
-        crosses, basis = compress(paulis)
+        # Two address wires, one zero payload, one maximally mixed borrowed wire.
+        paulis = [np.kron(np.kron(p, q), np.kron(t, w)) for p, q, t, w in
+                  ((X, I, Z, I), (Y, I, Z, I), (Z, X, X, Z),
+                   (I, Y, X, Z), (Z, Z, I, I), (Z, I, Z, Z))]
+        crosses, basis = compress(paulis, borrowed=1)
         records = []
         for mask, phase in basis:
             diag = dense_word(paulis, indices(mask)).diagonal()
@@ -144,5 +158,6 @@ class WidthCountingTests(unittest.TestCase):
                       for mask, phase, z in records]
             moment = decoder(crosses, signed)
             for word in product(range(len(paulis)), repeat=4):
-                expected = dense_word(paulis, word)[4*address, 4*address]
+                diag = dense_word(paulis, word).diagonal()
+                expected = diag[4*address:4*address+2].mean()
                 self.assertEqual(moment(word), expected)

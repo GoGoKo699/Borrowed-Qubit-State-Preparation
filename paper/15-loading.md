@@ -34,10 +34,13 @@ D_T&=O(k+d(s)+A/q^2).
 \end{aligned}
 ```
 
-The borrowed lower bounds in
-[Theorem 5](02-results.md#26-precision-and-workspace) hold with $`n`$ replaced
-by $`s`$ and $`N`$ by $`2^s`$, for independent Haar rows outside a set of
-probability $`2^{-\Omega(A)}`$ simultaneously over budgets.
+For independent Haar rows, the lower bounds in
+[Theorem 5](02-results.md#26-precision-and-workspace) hold with $`n`$
+replaced by $`s`$ and $`N`$ by $`2^s`$, except with probability
+$`2^{-\Omega(A)}`$ simultaneously over all budgets and splits. The
+converse needs only the approximate joint test on each basis address.
+It even allows the address to be discarded, along with the initialized
+helpers. The construction preserves the address and its coherence.
 
 **Construction.** Compute the
 [two filters](10-precision.md#103-two-filters-and-a-common-amplification-angle)
@@ -65,41 +68,38 @@ range $`k\le cs`$ for fixed $`c`$.
 
 ## 15.2. Independent rows give a lower bound
 
-For a fixed successful circuit, each row lies in a pure-state cap of radius
-$`2^{-k}`$. The product of these cap measures is at most
+Fix a circuit and use the maximally entangled borrowed input of
+[§13.3](13-lower-bounds.md#133-what-one-entangled-input-measures).
+For each basis address trace out the address and all initialized helpers.
+Test the payload, borrowed register and reference against the desired row
+tensored with $`\Phi_d`$. The same circuit must pass for every row.
+
+The mixed-output cap bound in [§13.1](13-lower-bounds.md#131-counting-at-every-width)
+multiplies over independent rows. A record specifying all reduced payloads
+covers probability at most
 
 ```math
-2^{-2k(2^n-1)2^l}\le 2^{-A}.
+ (2\epsilon)^{2(2^n-1)2^l}\le2^{-5A/6},\qquad \epsilon=2^{-k}.
 ```
 
-The entire physical Pauli list of
-[§13.1](13-lower-bounds.md#131-counting-at-every-width) determines all row
-density matrices at small widths by using each basis address at input. At
-unrestricted widths, record also the Z mask on the $`l`$ address wires of each
-ordered kernel basis product. Such a product is diagonal. Its expectation on
-$`|x,0,0\rangle`$ is its recorded phase on zero times $`(-1)^{z\cdot x}`$ for
-the recorded mask $`z`$. The extra cost is $`O(l(T+2s))`$ bits, keeping the
-record within $`O((T+2s)^2)`$ bits. Recovering the individual density matrices
-suffices for the cap bound. The elementary gate record is unchanged.
+The physical Pauli record works for every basis input. In the compressed
+record also store the Z mask $`z`$ on the address of each kernel basis
+product. Its expectation on row $`x`$ is its value at address zero times
+$`(-1)^{z\cdot x}`$. This costs $`O(l(T+2s))`$ more bits, within
+$`O((T+2s)^2)`$. The elementary gate record is unchanged.
 
 For the precision bound use $`s`$ logical wires in
 [§13.2](13-lower-bounds.md#132-a-common-denominator-for-all-small-minors).
-Take the identity on the address in the output Pauli. For row $`x`$, weight
-each input Z string in §13.3 by its eigenvalue on $`|x,0^n\rangle`$. These
-signs still give an integral column sum. Exact return repeats each expectation
-along the diagonal as in §13.5.
+Take identity on the address in the output observable. Weight each input
+Z string in §13.3 by its eigenvalue on $`|x,0^{n+a}\rangle`$. The column
+sum is still integral. Thus the same exponent $`J`$ works for every row.
 
-For $`k\ge64s`$, at denominator exponent at most $`m_0=\lfloor k/16\rfloor`$
-encode a nonzero pivot column of each pure row density matrix. It determines
-the ray by normalization. The total bit cost is at most
-
-```math
-2^l\big[n+2\cdot2^n(m_0+2n+4)\big]<A/2 .
-```
-
-Taking the cap union proves the precision lower bound. For $`k<64s`$ the
-counting estimate $`T=\Omega(\sqrt A)`$ suffices as before. This argument
-imposes no lower bound on the complexity of the other columns of any $`U_x`$.
+For $`k\ge128s`$, if $`J/r\le k/64`$, the [one list in §13.5](13-lower-bounds.md#135-approximate-return-for-typical-targets)
+works in every row. The row probability bounds multiply to at most
+$`2^{-k(2^n-1)2^l/4}\le 2^{-A/8}`$. Otherwise the minor bound gives
+the desired precision terms. For $`k\lt128s`$ the count argument already
+suffices. The converse uses no information about relative phases or the
+other columns of the payload unitaries.
 
 ## 15.3. Scope
 

@@ -126,20 +126,18 @@ the comparison and the zero test.
 
 ## 14.4. Removing the remaining address dependence
 
-For every indicator of bank length $`H`$, split its address into two nearly
-equal fields. Build the two lists of at most $`2\sqrt H`$ equalities each in
-parallel on private clean copies of the controls. Applying the same depth
-theorem to each balanced equality tree costs in total
+Use the first two steps of
+[§9.1](09-discussion.md#91-what-changes-with-initialized-workspace)
+for each indicator of length $`H`$. The two lists of equalities have
+at most $`2\sqrt H`$ entries each, so even after depth reduction
+their total cost is
 
 ```math
-O(\sqrt H)\,2^{O(\log^2(\log(H+2)+2))}
-=O(H)
+O(\sqrt H)\,2^{O(\log^2(\log(H+2)+2))}=O(H).
 ```
 
-gates and wires. The copies made by CNOT are included. Pairwise ANDs on
-further coherent copies, XOR into the bank and reversal cost linear size and
-width in constant T-depth, as in
-[§9.1](09-discussion.md#91-what-changes-with-initialized-workspace). Use this
+Pairwise ANDs on coherent copies, XOR into the bank and reversal
+take linear size and width at constant T-depth. Use this
 clean implementation throughout, including the center predicates and state
 reflections. The number of word queries is constant. The workspace assumption
 covers the $`O(k)`$ comparison bits and $`O(\sqrt{Nk})`$ bank allocations.
@@ -179,9 +177,9 @@ D_T&=O((k/t)\sqrt{\log(t+2)}).
 **Growing outputs.** Set $`k=N=2^n`$ and supply the same sufficiently large
 $`\Theta(N)`$ physical width to both models. The optimal worst-case counts are
 $`T=\Theta(N)`$ and $`S=\Theta(N^2/n)`$. Clean circuits achieve $`O(\sqrt n)`$
-T-depth. For typical targets at $`T=O(N)`$, exact borrowed return forces
+T-depth. For typical targets at $`T=O(N)`$, even the single joint test forces
 $`\Omega(N/n)`$ T-depth at any width by
-[§13.5](13-lower-bounds.md#135-exact-return-and-a-column-of-the-density-matrix).
+[§13.5](13-lower-bounds.md#135-approximate-return-for-typical-targets).
 Even without a count cap the stated width forces $`\Omega(\sqrt{N/n})`$
 T-depth. This example uses error $`2^{-2^n}`$. The fixed-error problem in
 [§9.4](09-discussion.md#94-what-remains-open) remains open.

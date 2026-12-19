@@ -6,12 +6,19 @@
 
 Write $`N=2^n`$ for $`n\ge 1`$. All logarithms are base two unless explicitly indicated. We use measurement-free circuits over H, S, CNOT, T and T-dagger, with all-to-all connectivity. Count T and T-dagger together as $`T`$, and count the elementary Clifford gates as $`G`$. For example, $`Z=S^2`$ and $`X=HZH`$ cost a constant number of gates. A native T layer consists of T or T-dagger gates on **distinct physical qubits**. Write $`D_T`$ for the number of sequential such layers. Clifford circuits of arbitrary depth may separate them. Their gates count in $`G`$.
 
-There are two kinds of qubits in the state preparation problem.
+The borrowed construction uses two kinds of qubits.
 
 * The $`n`$ **output** wires start in $`|0^n\rangle`$. Their initial zeros can be used during the computation.
 * The $`b`$ **borrowed** wires may have any joint state, even entangled with an inaccessible reference. We require an operator identity on the whole space. If $`I_b`$ denotes the identity on all $`b`$ borrowed wires, the implemented operator must be $`U\otimes I_b`$. This identity also specifies the action on inputs entangled across the output and borrowed wires, although state preparation itself starts with the output register in its all-zero state.
 
-There are **no further initialized wires**. Intermediate lemmas sometimes assume clean inputs. [Section 6](06-routing.md) removes those assumptions before the lemmas are used in the final circuit. Every table, controlled operation and inverse is implemented and charged. No measurement, postselection, reset, supplied oracle, special input state or hardware memory access is available. The circuit depends on the target. Theorem 4 bounds the classical cost of generating it from a finite amplitude table.
+There are **no further initialized wires** in this construction.
+[Section 6](06-routing.md) removes the temporary zeros in the clock
+calculation and [§11.7](11-rotations.md#117-exact-amplification-and-return-of-the-key)
+removes the zero key in rotation synthesis. For comparison,
+[Section 14](14-initialization.md) explicitly supplies initialized helpers.
+The lower bounds below specify which wires may be discarded.
+
+Every table, controlled operation and inverse is implemented and charged. No measurement, postselection, reset, supplied oracle, special input state or hardware memory access is available. The circuit depends on the target. Theorem 4 bounds the classical cost of generating it from a finite amplitude table.
 
 Matrix products act right to left. Comma-separated gate lists run chronologically. An adjoint always reverses the actual word and takes each gate's adjoint. Cost bounds apply in both directions up to absolute constants. When an argument uses **volume**, it bounds T-count, Clifford count and simultaneous workspace separately.
 
@@ -163,7 +170,8 @@ is needed.
 [Section 3](03-state-preparation.md) constructs the tables by a
 deterministic Walsh recursion and a fixed set of one-qubit rotations.
 [Section 8.10](08-counts.md#810-generating-the-native-gate-list)
-accounts for compiling them at each width.
+accounts for compiling them at each width. An [alternative input](12-word-lookup.md#an-optimal-length-input)
+uses $`O(N)`$ bits in total.
 
 ## 2.6. Precision and workspace
 
@@ -199,13 +207,20 @@ D_T&=O(k+d(n)+A/q^2).
 \end{aligned}
 ```
 
-A Haar-random target satisfies the following converse bounds simultaneously
-over **all** budgets with probability at least $`1-2^{-\Omega(A)}`$. Of the
-$`B`$ auxiliary wires, allow $`a`$ to start at zero and be discarded, and
-require the remaining wires to be returned exactly. It suffices to require
-return on the preparation input, with the same joint state of outputs and
-initialized helpers for every borrowed input. Allow trace distance at most
-$`\epsilon`$ on the output alone. Every successful circuit then obeys
+**Converse under approximate return.** Split the budget as $`B=a+b`$.
+Initialize $`a`$ helpers to zero and discard them at the end. Test the
+$`b`$ borrowed wires on just one input, half of a normalized maximally
+entangled state with an inaccessible reference. Write $`\Phi_d`$ for
+the joint projector with $`d=2^b`$, and $`\rho`$ for the final state of
+the outputs, borrowed wires and reference. Require only
+
+```math
+ \tfrac12\|\rho-|\psi\rangle\langle\psi|\otimes\Phi_d\|_1\le\epsilon.
+```
+
+For a Haar-random target, with probability at least
+$`1-2^{-\Omega(A)}`$, every circuit passing this test satisfies the
+following bounds simultaneously over **all** budgets and splits.
 
 ```math
 \begin{aligned}
@@ -217,11 +232,16 @@ TD_T&=\Omega(k^2/(n+a)).
 \end{aligned}
 ```
 
-This includes $`a=B`$ for both count bounds. All constants are absolute. A
-circuit with initialized helpers may also run the borrowed construction and
-return those helpers exactly. Thus the **optimal worst-case orders** of both
-counts agree for the two models. A particular target can require far fewer
-gates.
+When $`a=B`$ the test concerns the output alone. Exact return for
+every borrowed input on the preparation subspace, with output trace
+distance at most $`\epsilon`$, also passes the test. A union over all
+integers $`k\ge6`$ leaves one set of targets of probability
+$`1-2^{-\Omega(N)}`$ as $`n`$ grows. All constants are absolute.
+
+A circuit with initialized helpers can run the borrowed construction
+and return those helpers exactly. Thus the **optimal worst-case orders**
+of both counts agree for the two models. A particular target can require
+far fewer gates.
 
 For $`B=0`$ this gives matching worst-case T-depth $`\Theta(Nk/n^2)`$. For
 $`q=\Theta(\sqrt{Nk})`$ and $`k\le N`$ it gives optimal worst-case T-count
@@ -237,7 +257,9 @@ model of Theorem 4 a deterministic algorithm produces the borrowed circuit and
 schedule in $`N\,2^{O(k)}\mathrm{poly}(n+k)`$ bit operations. For each fixed
 $`c>0`$ and $`k\le cn`$, a shared synthesis table gives
 $`N\,\mathrm{poly}_c(n)`$ time, with resource constants allowed to depend on
-$`c`$ in this variant.
+$`c`$ in this variant. Both Theorems 4 and 5 also accept
+[shorter input descriptions](12-word-lookup.md#an-optimal-length-input)
+of optimal worst-case length $`O(N)`$ and $`O(Nk)`$, respectively.
 
 [Section 10](10-precision.md) bounds the number of rotation tables
 independently of precision. [Section 11](11-rotations.md) implements the
@@ -254,18 +276,8 @@ address selecting a table of states.
 |\psi_*\rangle=\sqrt{2/3}|0\rangle+\sqrt{1/3}|1\rangle.
 ```
 
-Start the output and $`a`$ additional wires at zero. Let the $`b`$ borrowed
-wires be half of a normalized maximally entangled pair with an inaccessible
-reference, with joint projector $`\Phi_d`$ for $`d=2^b`$. Discard the $`a`$
-additional wires after the circuit. Suppose the remaining state $`\rho`$ on
-output, borrowed wires and reference satisfies just
-
-```math
-\tfrac12\|\rho-|\psi_*\rangle\langle\psi_*|
-\otimes\Phi_d\|_1\le 2^{-k}.
-```
-
-For every $`k\ge6`$, independently of $`b`$,
+Use the same joint test as in Theorem 5 with one output and
+$`\psi=\psi_*`$. For every $`k\ge6`$, independently of $`b`$,
 
 ```math
 \begin{aligned}
@@ -274,11 +286,10 @@ TD_T&\ge\frac{(k-\log_2 24)^2}{(1+a)\ln 4}.
 \end{aligned}
 ```
 
-This single **approximate joint-return test** is weaker than exact return. It
-includes the correlations with the reference. The
-[determinant proof](13-lower-bounds.md#134-approximate-return-for-a-fixed-witness)
-needs no promise on other inputs. The Haar bounds in Theorem 5 retain their
-exact-return hypothesis for borrowed wires.
+The [determinant proof](13-lower-bounds.md#134-approximate-return-for-a-fixed-witness)
+gives explicit constants for this one target at every precision. The
+[typical-target proof](13-lower-bounds.md#135-approximate-return-for-typical-targets)
+uses the same correlations and a counting argument.
 
 Give each model $`\lceil Ck\rceil`$ auxiliary wires with $`C`$ sufficiently
 large and impose $`T,S=O(k)`$. The two models have the same optimal count
@@ -288,7 +299,10 @@ $`\Theta(k)`$, even for the relaxed test. With initialized wires
 comparison trees and $`O(\sqrt{\log(k+2)})`$ via
 [exact depth reduction](../REFERENCES.md#fs). Both clean circuits return all
 helpers to zero exactly. The linear borrowed lower bound uses the T-count
-constraint.
+constraint. Between the two endpoints, [§14.5](14-initialization.md#145-two-consequences)
+bounds the depth for this state between $`\Omega(k/t)`$ and
+$`O((k/t)\sqrt{\log(t+2)})`$ at the same counts, with
+$`t=\min\{k,a+1\}`$.
 
 For general $`n`$ and at least $`C(\sqrt{Nk}+k+n)`$ initialized helpers, the
 faster construction attains the count orders of Theorem 5 at
