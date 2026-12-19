@@ -1,30 +1,52 @@
-# Sublogarithmic T-Depth for Quantum State Preparation with Borrowed Workspace
+# The Cost of Initialization in Quantum State Preparation
 
 **Ruge Lin · Research manuscript**
 
-How many sequential T layers are needed to prepare an arbitrary quantum state when the only qubits initialized to zero are the output qubits?
+How much does it cost to prepare a quantum state if every spare qubit already holds information?
 
-**Sublogarithmically many suffice, with both gate counts optimal in the worst case.** For any complex $`n`$-qubit unit vector $`|\psi\rangle`$, a single measurement-free Clifford+T circuit prepares the state to vector error below $`1/64`$. All auxiliary qubits may start in an unknown joint state, even entangled with a reference. The circuit acts as the identity on them exactly.
+**Borrowed qubits match initialized qubits in optimal worst-case T-count and total gate count at every workspace budget and precision considered here. Initialization can still reduce T-depth by an unbounded factor at those counts.**
 
-[Read the paper](paper/01-introduction.md) · [Theorem statements](paper/02-results.md) · [Workspace tradeoff](paper/02-results.md#24-the-workspace-tradeoff) · [Verification](VERIFICATION.md) · [References](REFERENCES.md)
+[Read the paper](paper/01-introduction.md) · [Count theorem](paper/02-results.md#26-precision-and-workspace) · [Depth separation](paper/02-results.md#27-the-cost-of-initialization) · [Verification](VERIFICATION.md) · [References](REFERENCES.md)
 
-## Main result
+## A single qubit exhibits the separation
 
-Write $`N=2^n`$. The same circuit meets every bound below.
+Prepare the same state at error $`2^{-k}`$ for increasing $`k`$.
+
+```math
+|\psi_*\rangle
+=\sqrt{2/3}|0\rangle+\sqrt{1/3}|1\rangle .
+```
+
+Give each implementation the same sufficiently large $`\Theta(k)`$ auxiliary budget and impose linear T-count and linear total size.
+
+| Initial workspace | T-depth at these counts |
+| --- | --- |
+| Arbitrary and borrowed | $`\Theta(k)`$ required and attained |
+| Initialized to zero | $`O(\log(k+2))`$ by comparison trees |
+| Initialized to zero, with [exact depth reduction](REFERENCES.md#fs) | $`O(\sqrt{\log(k+2)})`$ |
+
+The [borrowed lower bound](paper/13-lower-bounds.md#134-approximate-return-for-a-fixed-witness) survives approximate return. It suffices to test the output, the borrowed qubits and an inaccessible reference **jointly** on one maximally entangled input. Both [clean constructions](paper/14-initialization.md) return all helpers to zero exactly. Optimal clean T-depth at these counts remains open.
+
+## Precision and workspace
+
+Let $`N=2^n`$ for $`n`$ output qubits, $`k\ge6`$ an integer and $`B\ge0`$ the auxiliary budget. Put $`q=n+B`$ and $`W_k=\min(q,\sqrt{Nk})`$. [Theorem 5](paper/02-results.md#26-precision-and-workspace) gives a single measurement-free Clifford+T circuit for every complex unit vector, with vector error below $`2^{-k}`$.
 
 | Resource | Bound |
 | --- | --- |
-| Native T-depth | $`2^{O(\sqrt{\log\log(n+4)})}=(\log n)^{o(1)}`$ |
-| T and inverse T gates | $`O(\sqrt N)`$ |
-| Total elementary gates | $`O(N/n)`$ |
-| Borrowed qubits | $`O(\sqrt N)`$ |
-| Initialized ancillas | **Zero** |
+| Worst-case T-count | $`\Theta(k+Nk/W_k)`$ |
+| Worst-case total elementary gates | $`\Theta(k+Nk/\log_2(W_k+2))`$ |
+| Borrowed T-depth | $`O(k+d(n)+Nk/q^2)`$ |
+| Initialized helpers required | **Zero** |
 
-The circuit implements $`U\otimes I_b`$ on the entire input space. Only $`U|0^n\rangle`$ is required to approximate the target. The construction uses ten of the output qubits first to combine real columns and then to store complex amplitudes. Its main ingredient is an exact, coherent lookup of an arbitrary Boolean function into a target of unknown initial value.
+Here $`d(n)=2^{O(\sqrt{\log\log(n+4)})}`$. The circuit implements $`U\otimes I_b`$ on the whole space for $`b\le B`$, including when the borrowed register is entangled with another system. Only $`U|0^n\rangle`$ must approximate the target. Both count lower bounds hold on a common set of Haar-typical targets across budgets even if every auxiliary is initialized and may be discarded. Individual targets can be easier.
 
-Native T-depth counts parallel layers of T or inverse T gates on distinct wires. The intervening Clifford circuits may be deep. Their elementary gates count toward total size. Optimal T-depth at square-root width remains open.
+Native T-depth counts T or inverse T layers on distinct physical sites. Clifford circuits between layers can be deep. Their elementary gates count toward total size. [Coherent state loading](paper/15-loading.md) extends the construction to a superposition of addresses, retaining relative phases.
 
-## How much does borrowing fewer qubits cost?
+## Fixed error and sublogarithmic T-depth
+
+At error $`1/64`$, [Theorem 1](paper/02-results.md#22-the-state-preparation-theorem) uses $`O(\sqrt N)`$ borrowed wires, $`O(\sqrt N)`$ T gates and $`O(N/n)`$ total gates in $`(\log n)^{o(1)}`$ T layers. Whether constant T-depth suffices at these counts and width remains open. The separation above uses growing precision.
+
+### How much does borrowing fewer qubits cost at this error?
 
 [Theorem 3](paper/02-results.md#24-the-workspace-tradeoff) gives optimal worst-case T-count and total gate count at **every** borrowed-qubit budget. With at most $`B`$ borrowed qubits, write $`W=\min\{n+B,\sqrt N\}`$. The two counts scale as $`N/W`$ and $`N/\log_2(W+2)`$, respectively. Achieving $`O(\sqrt N)`$ T-count for all targets therefore requires $`\Omega(\sqrt N)`$ borrowed qubits.
 
@@ -35,21 +57,29 @@ The [lower bounds](paper/08-counts.md#89-a-common-hard-target-across-budgets) ho
 
 ## How much classical work does compilation take?
 
-[Theorem 4](paper/02-results.md#25-deterministic-classical-preprocessing) gives a deterministic $`N\,\mathrm{poly}(\log N)`$ bit-time algorithm for every workspace budget. It starts from $`N`$ complex samples with $`n+15`$ fractional bits per component and produces a scheduled native circuit. The time is linear in the table size up to powers of its logarithm.
+At fixed error, [Theorem 4](paper/02-results.md#25-deterministic-classical-preprocessing) gives a deterministic $`N\,\mathrm{poly}(\log N)`$ bit-time algorithm for every workspace budget. It starts from $`N`$ complex samples with $`n+15`$ fractional bits per component and produces a scheduled native circuit. The time is linear in the table size up to powers of its logarithm.
 
 A [Walsh recursion](paper/03-state-preparation.md#32-the-prefix-and-its-equal-weight-approximation) selects all signs. [Fifteen fixed one-qubit words](preprocessing/axes.py) suffice for the complex phases and magnitudes. The reduction uses at most 376 Boolean lookups with a bank and 526 on the outputs alone.
+
+For variable precision, [§12.6](paper/12-word-lookup.md#126-deterministic-synthesis-time) gives $`N\,\mathrm{poly}_c(n)`$ deterministic bit operations for $`k\le cn`$ with fixed $`c`$. The general bound is $`N\,2^{O(k)}\mathrm{poly}(n+k)`$.
 
 ## Manuscript
 
 1. [Introduction](paper/01-introduction.md) explains why initialization matters.
-2. [Computational model and main results](paper/02-results.md) states the preparation, lookup, workspace and preprocessing theorems.
+2. [Computational model and main results](paper/02-results.md) states all six theorems.
 3. [State preparation without initialized ancillas](paper/03-state-preparation.md) reduces complex states to a constant number of exact lookups.
 4. [Exact coherent Boolean lookup](paper/04-lookup.md) cancels the unknown values of two indicator banks.
 5. [Relative signed-clock extraction](paper/05-clocks.md) reads one unknown phase label in units of another.
 6. [Removing initialized workspace](paper/06-routing.md) implements that operation using only borrowed registers.
 7. [Recursive depth reduction](paper/07-depth.md) aligns the clocks and constructs the complete indicator.
 8. [Simultaneously optimal gate counts](paper/08-counts.md) proves the bounds from zero borrowed qubits to square-root width and beyond.
-9. [Discussion](paper/09-discussion.md) compares initialized circuits and identifies the open depth question.
+9. [Discussion at fixed accuracy](paper/09-discussion.md) compares initialized circuits and identifies the open depth question.
+10. [State preparation at arbitrary precision](paper/10-precision.md) uses two filters and a common amplification angle.
+11. [Rotations on borrowed qubits](paper/11-rotations.md) implements a chosen word and removes the temporary initialization.
+12. [Word lookup and classical compilation](paper/12-word-lookup.md) counts gates, wires and deterministic generation time.
+13. [Lower bounds and approximate return](paper/13-lower-bounds.md) derives the determinant bound for a single entangled input.
+14. [What initialization buys](paper/14-initialization.md) proves the clean depth bounds and the separation.
+15. [Coherent state loading](paper/15-loading.md) extends the tradeoff to address-dependent states.
 
 ## Reproduce the checks
 
@@ -60,7 +90,7 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-The [checks](VERIFICATION.md) exercise finite instances of the proof, including phases, reversals and entangled inputs. The [runnable example](VERIFICATION.md#generating-a-circuit) generates the tables and streams a reference Clifford+T circuit. Its simple lookup expansion is for verification. The [proof of the resource bounds](paper/08-counts.md#810-generating-the-native-gate-list) uses a more efficient, recursive implementation.
+The [checks](VERIFICATION.md) exercise finite instances of the proof, including phases, reversals and entangled inputs. The fixed-error [runnable example](VERIFICATION.md#generating-a-circuit) generates the tables and streams a reference Clifford+T circuit. Its simple lookup expansion is for verification. The variable-precision tests cover individual constructions and proof identities. The [proof of the resource bounds](paper/08-counts.md#810-generating-the-native-gate-list) uses a more efficient, recursive implementation.
 
 ## Origin
 
