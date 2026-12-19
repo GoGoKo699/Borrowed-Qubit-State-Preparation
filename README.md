@@ -33,10 +33,16 @@ Native T-depth counts parallel layers of T or inverse T gates on distinct wires.
 
 The [lower bounds](paper/08-counts.md#89-a-common-hard-target-across-budgets) hold simultaneously across all budgets for a Haar-random target with probability tending to one.
 
+## How much classical work does compilation take?
+
+[Theorem 4](paper/02-results.md#25-deterministic-classical-preprocessing) gives a deterministic $`N\,\mathrm{poly}(\log N)`$ bit-time algorithm for every workspace budget. It starts from $`N`$ complex samples with $`n+15`$ fractional bits per component and produces a scheduled native circuit. The time is linear in the table size up to powers of its logarithm.
+
+A [Walsh recursion](paper/03-state-preparation.md#32-the-prefix-and-its-equal-weight-approximation) selects all signs. [Fifteen fixed one-qubit words](preprocessing/axes.py) suffice for the complex phases and magnitudes. The reduction uses at most 376 Boolean lookups with a bank and 526 on the outputs alone.
+
 ## Manuscript
 
 1. [Introduction](paper/01-introduction.md) explains why initialization matters.
-2. [Computational model and main results](paper/02-results.md) states the preparation, lookup and workspace theorems.
+2. [Computational model and main results](paper/02-results.md) states the preparation, lookup, workspace and preprocessing theorems.
 3. [State preparation without initialized ancillas](paper/03-state-preparation.md) reduces complex states to a constant number of exact lookups.
 4. [Exact coherent Boolean lookup](paper/04-lookup.md) cancels the unknown values of two indicator banks.
 5. [Relative signed-clock extraction](paper/05-clocks.md) reads one unknown phase label in units of another.
@@ -54,7 +60,7 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-The [checks](VERIFICATION.md) exercise finite instances of the proof, including phases, reversals and entangled inputs. This repository contains the proof and its tests. It does not provide a practical compiler for arbitrary states.
+The [checks](VERIFICATION.md) exercise finite instances of the proof, including phases, reversals and entangled inputs. The [runnable example](VERIFICATION.md#generating-a-circuit) generates the tables and streams a reference Clifford+T circuit. Its simple lookup expansion is for verification. The [proof of the resource bounds](paper/08-counts.md#810-generating-the-native-gate-list) uses a more efficient, recursive implementation.
 
 ## Origin
 

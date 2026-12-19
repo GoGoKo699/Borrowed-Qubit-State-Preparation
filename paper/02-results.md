@@ -9,7 +9,7 @@ There are two kinds of qubits in the state preparation problem.
 * The $`n`$ **output** wires start in $`|0^n\rangle`$. Their initial zeros can be used during the computation.
 * The $`b`$ **borrowed** wires may have any joint state, even entangled with an inaccessible reference. We require an operator identity on the whole space. If $`I_b`$ denotes the identity on all $`b`$ borrowed wires, the implemented operator must be $`U\otimes I_b`$. This identity also specifies the action on inputs entangled across the output and borrowed wires, although state preparation itself starts with the output register in its all-zero state.
 
-There are **no further initialized wires**. Intermediate lemmas sometimes assume clean inputs. [Section 6](06-routing.md) removes those assumptions before the lemmas are used in the final circuit. Every table, controlled operation and inverse is implemented and charged. No measurement, postselection, reset, supplied oracle, special input state or hardware memory access is available. The result concerns nonuniform circuit size and T-depth. Given certified approximations to amplitudes, the classical searches can terminate without a useful running-time bound.
+There are **no further initialized wires**. Intermediate lemmas sometimes assume clean inputs. [Section 6](06-routing.md) removes those assumptions before the lemmas are used in the final circuit. Every table, controlled operation and inverse is implemented and charged. No measurement, postselection, reset, supplied oracle, special input state or hardware memory access is available. The circuit depends on the target. Theorem 4 bounds the classical cost of generating it from a finite amplitude table.
 
 Matrix products act right to left. Comma-separated gate lists run chronologically. An adjoint always reverses the actual word and takes each gate's adjoint. Cost bounds apply in both directions up to absolute constants. When an argument uses **volume**, it bounds T-count, Clifford count and simultaneous workspace separately.
 
@@ -130,5 +130,37 @@ proves the upper bound by selecting small blocks of a truth table.
 At zero budget two outputs serve temporarily as the only extra wires
 for the other outputs. The lower bound counts the information a
 circuit can encode in its choice of Cliffords and T gates.
+
+## 2.5. Deterministic classical preprocessing
+
+**Theorem 4.** Suppose each real and imaginary part of a unit target
+is supplied as a signed dyadic with $`n+15`$ fractional bits and error
+at most $`2^{-n-15}`$ per component. Given this table and a workspace
+budget $`B`$, a deterministic classical algorithm outputs the native
+gate list and T-layer schedule of Theorem 3 in
+
+```math
+N\,\mathrm{poly}(n)
+```
+
+bit operations. The budget is supplied as
+$`\min\{B,\lceil\sqrt N\rceil\}`$, since larger budgets give
+the same bounds. Taking the cap gives all bounds of Theorem 1.
+Given a Boolean truth table of size $`M=2^p`$, the exact query of
+Theorem 2 can likewise be generated in $`M\,\mathrm{poly}(p+1)`$
+bit operations.
+
+The time is measured on a random-access machine charging for the
+bits in addresses and operands. It includes the lookup circuits,
+all numerical decisions and the output itself. The cost of obtaining
+the supplied amplitudes from a different description is outside the
+bound. The guarantee holds for every unit vector consistent with
+the samples. In particular, no oracle for equality of real numbers
+is needed.
+
+[Section 3](03-state-preparation.md) constructs the tables by a
+deterministic Walsh recursion and a fixed set of one-qubit rotations.
+[Section 8.10](08-counts.md#810-generating-the-native-gate-list)
+accounts for compiling them at each width.
 
 [Next · State preparation without initialized ancillas](03-state-preparation.md)

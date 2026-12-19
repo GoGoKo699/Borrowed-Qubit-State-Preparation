@@ -15,11 +15,60 @@ python -m unittest discover -s tests -p 'test_state_preparation.py' -v
 
 After NumPy is installed the suite runs offline. The checks require no other repository, precomputed data, quantum SDK or accelerator. The [workflow](.github/workflows/validation.yml) runs the same tests on pull requests and pushes to the main branch.
 
+## Generating a circuit
+
+The [generator](preprocessing/prepare.py) uses the Python standard library.
+Supply $`2^n`$ integer pairs in computational-basis order, most significant
+bit first. Each integer represents a real or imaginary component in units
+of $`2^{-n-15}`$. The caller supplies the one-unit accuracy guarantee of
+[Theorem 4](paper/02-results.md#25-deterministic-classical-preprocessing).
+The code checks the input shape and a necessary norm bound.
+
+For example, prepare $`(|000\rangle+i|001\rangle-|110\rangle-i|111\rangle)/2`$
+on three outputs with no auxiliary wires.
+
+```python
+from preprocessing import compile_state, native_gates
+
+s = 1 << (3 + 15)
+samples = [(s // 2, 0), (0, s // 2), (0, 0), (0, 0),
+           (0, 0), (0, 0), (-s // 2, 0), (0, -s // 2)]
+program = list(compile_state(samples, output_only=True))
+print(sum(g[0] == "XOR" for g in program))     # 20
+print(sum(1 for _ in native_gates(program)))   # 2740
+```
+
+The first count is the number of scalar lookups after removing constant
+predicates. The second is the gate count for the reference expansion.
+Both iterators yield operations in chronological order. Wire numbers
+start at zero. The symbols `H`, `S`, `T`, `t` and `CX` denote H, S, T,
+inverse T and CNOT. Each `("XOR", p, target, helper, table)` adds the
+byte indexed by the first $`p`$ wires into the target modulo two,
+returning the helper exactly.
+
+The default layout uses ten index bits for large states, with two
+external wires in the reference expansion. Set `output_only=True`
+to use the output wires alone. The [reference expansion](preprocessing/reference.py)
+streams a conjunction per marked address and uses the same implementation
+for either direction of an exact self-adjoint XOR or sign. For the
+approximate rotations it always reverses and adjoints the actual word.
+
+The optimized lookup and T-layer scheduling algorithm is given in
+[§8.10](paper/08-counts.md#810-generating-the-native-gate-list).
+The executable expansion is for verifying the state construction and
+does not implement the recursive clock schedule or achieve the paper's
+asymptotic quantum gate and depth bounds.
+
 ## What is checked
 
 | Proof step | Finite checks |
 | --- | --- |
 | [§3. Output reuse](tests/test_state_preparation.py) | Rational residual bounds, full amplification including leakage, a borrowed target entangled with a reference across sixteen queries, conditional phases and complex blocks |
+| [§3.2. Sign selection](tests/test_walsh.py) | Conditional means, all ternary residuals through dimension eight, fourth moments and integer column replay |
+| [§§3.4–3.5. Angle tables](tests/test_angles.py) | Rational bounds for the fixed constants, extreme ratios, zero blocks, phase cuts and both rotation layouts |
+| [§3.4. Fixed words](tests/test_axes.py) | Outward-rounded integer enclosures for all thirty axes, plus numerical checks of both branches with literal adjoints |
+| [Program replay](tests/test_compile_state.py) | Full reference circuits through four qubits and complete circuits with table permutations on eleven, twelve, thirteen and fifteen qubits |
+| [Reference expansion](tests/test_reference.py) | Exact coefficients and phases on every input for small Boolean tables and selected larger ones |
 | [§§4, 7.3 and 8.1. Lookup and counts](tests/test_lookup.py) | Every Boolean table and basis input through three address bits, literal phases, three-block fusion and rectangular shears on a linear basis |
 | [§5.1. Arithmetic](tests/test_clock_arithmetic.py) | Layer disjointness, modular addition and its inverse on all operand pairs through nine bits, signed powers and return of the high bit |
 | [§5.2. Calibration](tests/test_clock_extraction.py) | Exact dyadic averages at small moduli, decoding, amplified copy and actual reversal at modulus eight |
@@ -35,6 +84,6 @@ After NumPy is installed the suite runs offline. The checks require no other rep
 
 Exact integer, rational and permutation checks are supplemented with small floating-point complex matrices. Some tests substitute an operation's proved action. For instance the state tests use exact XORs, and the lookup tests use indicator shifts. The larger shifted-routing cases track selected payloads. Small instances check the full permutation. The workspace tests use completed bilinear operations and low-address lookups. The two-output error check models approximate vectors, and the Pauli tests verify finite reconstructions. Neither test supplies an asymptotic lower bound.
 
-The suite does not build a universal suffix net, compile every recursive circuit to elementary gates, prove an asymptotic bound or certify priority. The [proof](paper/02-results.md) supplies the reasoning that connects the component identities to one circuit.
+The suite tests finite instances. It cannot establish the asymptotic running time, count and depth bounds or certify priority. The [proof](paper/02-results.md) supplies the reasoning that connects the component identities to one circuit.
 
 [Manuscript contents](README.md)
