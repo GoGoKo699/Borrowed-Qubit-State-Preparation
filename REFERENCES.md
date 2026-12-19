@@ -2,6 +2,12 @@
 
 The notes below identify the specific ingredients used in the [manuscript](README.md). The [source history](PROVENANCE.md) records where the earlier versions of the construction can be found.
 
+## Hopf Frame Compilation
+
+Ruge Lin, [Sublogarithmic T-Depth for Quantum State Preparation and Hopf Frames](https://github.com/GoGoKo699/Hopf-Frame-Compilation/tree/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877), Hopf Frame Compilation, v1.1.0 (2026).
+
+The [original statements](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/manuscript/PUBLICATION_SCOPE.md) give the complete-frame theorem (Theorem 2), its state corollary (Theorem 1) and exact lookup (Theorem 3). Our Theorem 2 specializes the lookup to a scalar output and includes an elementary gate bound. The [provenance map](PROVENANCE.md) identifies the clock, routing, rotation and lower-bound arguments used here. See the [current frame project](https://github.com/GoGoKo699/Hopf-Frame-Compilation) for later results on prescribed operators.
+
 ## GKW
 
 David Gosset, Robin Kothari and Kewen Wu, [Quantum State Preparation with Optimal T-Count](https://arxiv.org/pdf/2411.04790), [Quantum 10, 2168 (2026)](https://doi.org/10.22331/q-2026-07-22-2168).
