@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Cite this repository when using the manuscript or its verification code."
+title: "Sublogarithmic T-Depth for Quantum State Preparation with Borrowed Workspace"
+type: software
+authors:
+  - family-names: Lin
+    given-names: Ruge
+repository-code: "https://github.com/GoGoKo699/Borrowed-Qubit-State-Preparation"
+license: MIT
+keywords:
+  - quantum state preparation
+  - borrowed qubits
+  - T-depth
+  - coherent lookup

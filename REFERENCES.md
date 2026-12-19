@@ -1,0 +1,46 @@
+# References
+
+The notes below identify the specific ingredients used in the [manuscript](README.md). The [source history](PROVENANCE.md) records where the earlier versions of the construction can be found.
+
+## GKW
+
+David Gosset, Robin Kothari and Kewen Wu, [Quantum State Preparation with Optimal T-Count](https://arxiv.org/pdf/2411.04790), [Quantum 10, 2168 (2026)](https://doi.org/10.22331/q-2026-07-22-2168).
+
+Theorems 1.1 and 4.1 give the T-count comparison and lower bound. See the discussion on page 7 for the simultaneous count question. Lemmas 3.2, 3.4 and 3.5 and §3.3 give the sign-column, residual and amplification approach behind [Section 3](paper/03-state-preparation.md). For earlier work on reduction to Boolean queries see Gregory Rosenthal, [Efficient Quantum State Synthesis with One Query](https://arxiv.org/abs/2306.01723).
+
+## LKS
+
+Guang Hao Low, Vadym Kliuchnikov and Luke Schaeffer, [Trading T gates for dirty qubits in state preparation and unitary synthesis](https://arxiv.org/pdf/1812.00954).
+
+Appendix C, Theorems 1 and 2, gives the dirty indicator and data lookup constructions behind [Section 4](paper/04-lookup.md). The comparison in [Section 9](paper/09-discussion.md) uses a single output bit.
+
+## Circuit ingredients
+
+* P. Oscar Boykin, Tal Mor, Matthew Pulver, Vwani Roychowdhury and Farrokh Vatan, [On Universal and Fault-Tolerant Quantum Computing](https://arxiv.org/abs/quant-ph/9906054). See [§3.4](paper/03-state-preparation.md#34-writing-complex-suffixes-with-the-correct-phase) for the density argument and how the conditional construction handles phase.
+* Peter Selinger, [Quantum circuits of T-depth one](https://arxiv.org/abs/1210.0974). Background on parallel phases of parities. [§5.1](paper/05-clocks.md#51-elementary-tools-with-borrowed-work) gives the identity for an arbitrary initial value on the phase wire.
+* Maxime Remaud and Vivien Vandaele, [Ancilla-free Quantum Adder with Sublinear Depth](https://arxiv.org/abs/2501.16802). Compare Algorithm 3 with the modular ladder in §5.1. We give the carry calculation and the scheduling argument used here.
+* Wassily Hoeffding, [Probability Inequalities for Sums of Bounded Random Variables](https://doi.org/10.1080/01621459.1963.10500830). [§5.2](paper/05-clocks.md#52-short-relative-extraction) derives the bounded-sum estimate for selecting the probes.
+
+## PMH
+
+K. N. Patel, I. L. Markov and J. P. Hayes, [Efficient Synthesis of Linear Reversible Circuits](https://arxiv.org/pdf/quant-ph/0302002).
+
+Theorem 1 concerns square reversible maps. [§8.1](paper/08-counts.md#81-a-rectangular-cnot-construction) adapts the blocking idea to a rectangular binary matrix acting between two existing banks.
+
+## FS
+
+Marten Folkertsma and Florian Speelman, [Shallow quantum circuits are deeper than you think](https://arxiv.org/pdf/2612.02413).
+
+Theorem 1.1 and Corollary 6.4(ii) provide the depth reduction with fanout. [§9.1](paper/09-discussion.md#91-what-changes-with-initialized-workspace) derives the initialized-workspace state preparation comparison.
+
+## FMSS
+
+Marten Folkertsma, Ian Mertz, Sergii Strelchuk and Sathyawageeswar Subramanian, [Fast Cliffords When Your Quantum Memory Is Full](https://arxiv.org/abs/2609.40144).
+
+[§9.2](paper/09-discussion.md#92-which-bounds-were-already-known) discusses the scope of the fixed-level catalytic construction.
+
+## Dutta
+
+Suman Dutta, Anik Basu Bhaumik, Anupam Chattopadhyay and Subhamoy Maitra, [Optimal T-depth Quantum Circuits for Implementing Arbitrary Boolean Functions](https://reference-global.com/article/10.2478/qic-2025-0032?tab=article).
+
+See the published definition of optimality through multicontrolled Toffoli and Toffoli decompositions. [§9.3](paper/09-discussion.md#93-limits-of-a-classical-degree-argument) discusses the gate model.
