@@ -3,7 +3,7 @@
 An integer packs a Boolean truth table, with bit x giving the value on input x.
 The tests assume completed low-address XORs and Toffolis. They check reuse
 of the two held-out outputs on arbitrary inputs. The final vector test
-models the two approximation steps without synthesizing the suffix net.
+models the prefix and rotation errors, including a zero block.
 """
 
 from fractions import Fraction
@@ -146,14 +146,14 @@ class OutputOnlyTests(unittest.TestCase):
             # Approximate block norms can put amplitude in a zero block.
             # The suffix phases matter even on exact nonzero columns.
             approx = norms.copy()
-            approx[0] = 11 / 1024
+            approx[0] = 455 / 65536
             approx /= np.linalg.norm(approx)
-            phases = np.exp(1j * np.linspace(-1, 1, size) / 256)
+            phases = np.exp(1j * np.linspace(-1, 1, size) * (172 / 65536))
             columns_out = phases[:, None] * suffix
-            self.assertLess(np.linalg.norm(approx - norms), 11 / 1024)
-            self.assertLess(np.max(np.linalg.norm(columns_out - suffix, axis=1)), 1 / 256)
-            self.assertLess(np.linalg.norm(approx[:, None] * columns_out - target), 15 / 1024)
-        self.assertLess(Fraction(11, 1024) + Fraction(1, 256), Fraction(1, 64))
+            self.assertLess(np.linalg.norm(approx - norms), 455 / 65536)
+            self.assertLess(np.max(np.linalg.norm(columns_out - suffix, axis=1)), 172 / 65536)
+            self.assertLess(np.linalg.norm(approx[:, None] * columns_out - target), (455 + 172) / 65536)
+        self.assertLess(Fraction(455 + 172 + 4, 65536), Fraction(1, 64))
 
 
 if __name__ == "__main__":

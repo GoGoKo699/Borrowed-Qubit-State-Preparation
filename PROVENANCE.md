@@ -12,6 +12,10 @@ The state reduction uses only single-bit lookup. For this case a rectangular CNO
 
 [Theorem 3](paper/02-results.md#24-the-workspace-tradeoff) extends the [first release](https://github.com/GoGoKo699/Borrowed-Qubit-State-Preparation/tree/v1.0.0) to arbitrary budgets. Its selected blocks adapt the [two-pass traversal](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/docs/BLOCKED_BILINEAR_LOOKUP.md#2-select-a-bilinear-block-with-dirty-traversal) to a single output, one temporary target and the rectangular CNOT bound. The one-helper lookup and the two reserved outputs in §§8.7–8.8 extend the state argument to zero external wires. The lower bound in §8.9 builds on [prior Pauli counting](REFERENCES.md#lks). These results concern fixed-error state preparation and do not change the full-frame guarantee.
 
+## Classical preprocessing
+
+[Theorem 4](paper/02-results.md#25-deterministic-classical-preprocessing) replaces the earlier terminating search with a bit-complexity bound. The paper now gives a deterministic Walsh sign construction, explicit controlled rotations and a cost analysis of the clock choices and circuit generation. The [reference code](VERIFICATION.md#generating-a-circuit) implements the target-dependent steps and a simple expansion of exact lookup for testing.
+
 ## Correspondence
 
 | Here | Earlier material |

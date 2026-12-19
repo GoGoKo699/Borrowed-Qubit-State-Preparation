@@ -1,6 +1,6 @@
 # 8. Simultaneously optimal gate counts
 
-The depth proof leaves one potentially expensive operation in each Boolean query. It applies a binary matrix to a bank of arbitrary bits and XORs the result into a second bank. At an address length of $`p`$ bits, writing out the matrix as one CNOT per nonzero entry could take order $`2^p`$ gates. We save a factor of order $`p`$ by treating columns in blocks. Sections 8.1–8.4 finish Theorems 1 and 2 at square-root width. Sections 8.5–8.9 prove the tradeoff in Theorem 3.
+The depth proof leaves one potentially expensive operation in each Boolean query. It applies a binary matrix to a bank of arbitrary bits and XORs the result into a second bank. At an address length of $`p`$ bits, writing out the matrix as one CNOT per nonzero entry could take order $`2^p`$ gates. We save a factor of order $`p`$ by treating columns in blocks. Sections 8.1–8.4 finish Theorems 1 and 2 at square-root width. Sections 8.5–8.9 prove the tradeoff in Theorem 3. Section 8.10 completes the classical generation bound in Theorem 4.
 
 ## 8.1. A rectangular CNOT construction
 
@@ -46,7 +46,7 @@ The address, both banks and every helper are restored. The four evaluations give
 
 ## 8.3. One state preparation circuit
 
-[Section 3](03-state-preparation.md) uses a constant number of scalar queries on at most $`n`$ bits, including those inside actual inverses. The finite suffix list can be very large, but its size and all its local synthesis costs are independent of $`n`$. We reuse the borrowed pool only at completed boundaries. The function $`2^p/(p+1)`$ is nondecreasing for integer $`p\ge0`$. Summing the query costs, adding $`O(n)`$ elementary Clifford gates and $`O(1)`$ additional T gates, and including the separate borrowed sign target gives
+[Section 3](03-state-preparation.md) uses a constant number of scalar queries on at most $`n`$ bits, including those inside actual inverses. In the banked layout this means at most 376 queries. The fixed rotation words have constant cost. We reuse the borrowed pool only at completed boundaries. The function $`2^p/(p+1)`$ is nondecreasing for integer $`p\ge0`$. Summing the query costs, adding $`O(n)`$ elementary Clifford gates and $`O(1)`$ additional T gates, and including the separate borrowed sign target gives
 
 ```math
 \begin{aligned}
@@ -298,55 +298,32 @@ stays unchanged throughout the query.
 
 ## 8.8. State preparation on the output wires alone
 
-For $`n\ge3`$ write the target in blocks of four complex amplitudes,
+Use the [output-only layout of Section 3](03-state-preparation.md)
+with $`s=\min(n,12)`$. For every nonconstant lookup use §8.7.
+We check the physical wires at the two places where all outputs
+might otherwise be occupied.
 
-```math
-\begin{aligned}
-|\psi\rangle&=\sum_x|x\rangle|\psi_x\rangle,\\
-t_x&=\|\psi_x\|_2,\qquad |t\rangle=\sum_x t_x|x\rangle .
-\end{aligned}
-```
+**Signs.** When $`n>12`$ the prefix has $`n-12`$ bits. Together with
+the ten index bits this leaves two outputs. Use them as the target
+and helper of each sign, including both reflections and the inverse
+of $`A`$. The completed operations act as identity on this pair even
+for arbitrary joint inputs. Starting at zero, the two wires are
+therefore still at zero after amplification. For $`n\le12`$ the
+rotation tree begins directly on $`|0^n\rangle`$.
 
-Here $`x`$ runs over the first $`n-2`$ output bits. Reserve the final
-two output wires for the moment.
+**Rotations.** Until the last output bit, use that bit as the
+lookup helper. For rotations targeting the last bit, use the
+[half-sum and half-difference construction](03-state-preparation.md#34-writing-complex-suffixes-with-the-correct-phase).
+Its two tables for each angle omit the penultimate wire from the
+address, freeing that wire as the helper. It is restored before
+each CNOT that uses it as a control. This works even after the
+two wires have become entangled. At $`n=1`$ use unconditional gates.
 
-**Prepare the block norms.** Apply the reduction of [Section 3](03-state-preparation.md)
-to $`|t\rangle`$ on the first $`n-2`$ wires, using §8.7 for every
-lookup. Each sign needs an arbitrary target and just one helper.
-The two reserved outputs supply them. Other queries into a system
-wire need at most one of the pair as helper. These operations return
-the reserved pair exactly on completion, including in the adjoints.
-Since the pair started at zero, the resulting vector is within
-$`11/1024`$ of $`|t\rangle|00\rangle`$ by §3.4.
-
-**Use the two wires as outputs.** On each prefix with $`t_x>0`$,
-approximate $`|\psi_x\rangle/t_x`$ on the pair to error below $`1/256`$,
-using the fixed-dimensional construction of
-[§3.4](03-state-preparation.md#34-writing-complex-suffixes-with-the-correct-phase)
-in dimension four. At zero blocks choose any column. The prefix
-predicate controls a Pauli on a **single** site of the pair. While
-the XOR targets that site, its only helper is the other site. This
-works even after rotations have entangled the pair. All unconditional
-suffix gates act on the two sites alone.
-
-Let $`F`$ denote this last unitary and $`v`$ its actual input.
-Orthogonality of prefixes bounds the error on the ideal input by
-$`1/256`$. Unitarity handles the full earlier error, so
-
-```math
-\begin{aligned}
-&\|Fv-|\psi\rangle\|_2\\
-&\quad \le \|v-|t\rangle|00\rangle\|_2\\
-&\qquad{}+\|F(|t\rangle|00\rangle)-|\psi\rangle\|_2\\
-&\quad <11/1024+1/256=15/1024<1/64.
-\end{aligned}
-```
-
-For $`n=1,2`$ use the unconditional construction of §3.4 directly.
-All systems have dimension at least two. The argument uses a constant
-number of queries on at most $`n`$ bits. Each bound in §8.7 increases
-eventually with the address length, so their sum and the remaining
-$`O(n)`$ Clifford and $`O(1)`$ T gates give
+Thus [§3.5](03-state-preparation.md#35-selection-and-resource-accounting)
+already includes every approximation. There are at most 526 queries
+on at most $`n`$ bits. Each bound in §8.7 increases eventually with
+the address length, so their sum and the remaining $`O(n)`$ Clifford
+and $`O(1)`$ T gates give
 
 ```math
 \begin{aligned}
@@ -355,10 +332,6 @@ G+T&=O(N/\log(n+2)),\\
 D_T&=O(N/n^2).
 \end{aligned}
 ```
-
-As in §3.5, one can enumerate both stages' finite choices together
-and certify final error strictly below $`15/1024`$ by parallel refinement.
-This avoids testing any block norm for exact equality to zero.
 
 No external qubit is used. For every $`B<C_0(n+2)`$ we have
 $`W=\Theta(n)`$ asymptotically, and can leave all supplied qubits
@@ -474,5 +447,126 @@ Take a union over the two counts, the at most $`\sqrt N`$ integer
 widths in the first case and the single unrestricted case. Its
 measure is $`2^{-\Omega(N)}`$. All lower bounds hold simultaneously
 on the complement. This proves Theorem 3.
+
+## 8.10. Generating the native gate list
+
+We finish the proof of Theorem 4. [Section 3.5](03-state-preparation.md#35-selection-and-resource-accounting)
+supplies a constant number of explicit scalar truth tables on at most
+$`n`$ bits, together with $`O(n)`$ other gates. We show that replacing
+the tables by scheduled elementary gates takes $`N\,\mathrm{poly}(n)`$
+bit operations, including the choice of workspace. We charge memory
+addresses and arithmetic operands by their bit lengths in a
+random-access model. The input budget is capped at
+$`\lceil\sqrt N\rceil`$. Ignoring further wires leaves $`W`$ unchanged.
+
+### Exact clock decisions
+
+In [§5.2](05-clocks.md#52-short-relative-extraction), let $`Q=2^r`$
+be the short modulus, $`m=128(r+1)`$ and $`L_0=\max(4,Q)`$.
+Write $`\xi=e^{2\pi i/L_0}`$. Multiply each comparison of squared
+distances, including the separation test, by four. Its difference is
+an algebraic integer $`\alpha`$ expressed as a sum of powers of $`\xi`$
+with integer coefficients of total absolute value at most $`32m`$.
+Indeed, twice a mean is a sum of two roots of unity. Each scaled
+squared difference thus has coefficient ℓ₁ norm at most sixteen.
+
+Reduce modulo the cyclotomic polynomial $`X^{L_0/2}+1`$ to detect
+equality, including decoder ties. Otherwise the field norm is a
+nonzero integer and every conjugate has modulus at most $`32m`$. Hence
+
+```math
+|\alpha|\ge (32m)^{-(L_0/2-1)}.
+```
+
+Certified approximations of the powers to
+$`O(L_0\log(m+2))`$ fractional bits therefore decide the sign in
+$`\mathrm{poly}(L_0,m)`$ bit operations. For example, use the
+convergent arctangent series in Machin's formula for $`\pi`$ and Taylor
+bounds on the bounded angles reduced to one turn.
+
+For a raw indicator on $`p`$ bits, put $`k=\lceil\log_2(p+1)\rceil`$.
+We have $`r\le k`$ and $`L_0=O(p+1)`$. Test at most $`(2Q)^m`$ probe
+lists against all label pairs, costing $`2^{O(k^2)}`$ bit operations.
+Decode all sign records by the same comparisons. Compute the
+calibration probability by summing the rationally weighted products
+of §5.2 in the same ring. There are at most $`Q^2 2^{2m}`$ terms.
+After clearing the common denominator, each product has coefficient
+ℓ₁ norm at most $`4^{2m}`$, so even the accumulated coefficients have
+$`O(k)`$ bits. The dyadic branch weights then follow by exact integer
+arithmetic.
+
+### Compiling the indicators
+
+The direct tables of §5.1 have explicit arithmetic entries. In §7.1
+one can evaluate each function on $`h=O(k^2)`$ bits and form its
+multilinear coefficients by summing over subsets, using at most
+$`3^h`$ summands over all coefficients. For each input of a routing
+table in §6.3, enumerate the labels, the candidate shifts and the
+slots to find the prescribed permutation. Their indices have $`O(k)`$
+bits. With the arity bound $`a_*`$ of §7.2 the table construction thus
+costs $`2^{O(a_*+k)}`$ bit operations.
+
+Let $`R(p)`$ count the work to build a raw indicator in local wire
+coordinates. With the direct base cases of §7.2, the same count of
+rows, slots and child calls as there gives
+
+```math
+\begin{aligned}
+R(p)&\le 2^{p+O(k^2+a_*+1)}\\
+&\quad{}\times(1+\max_{j\le a_*}R(j)).
+\end{aligned}
+```
+
+Polynomial factors in $`p`$ for local indices and arithmetic fit in
+the exponent. Since $`k^2+a_*=o(p)`$, the volume induction of §7.2
+gives $`R(p)=O(2^{2p})`$. The three blocks of §7.3 therefore cost
+
+```math
+\mathrm{poly}(p+1)
+\big(2^p+2^{2\lceil p/3\rceil}\big)
+=2^p\,\mathrm{poly}(p+1).
+```
+
+### Choosing the banks and emitting the circuit
+
+For each column block in §8.1, sort the rows by pattern and scan
+each group once. Across all matrices of §8.5 this costs
+$`KH^2\,\mathrm{poly}(n)`$ bit operations. Since $`KH^2=2^p`$,
+the traversal and four indicator visits fit the same time bound.
+The balanced construction of Theorem 2 likewise costs
+$`2^p\,\mathrm{poly}(p+1)`$ on a supplied truth table.
+
+No numerical value of $`a_0`$ or $`C_0`$ is needed. For
+$`B\ge4(n+2)`$, try §8.5 with $`s`$ descending from $`\lfloor p/2\rfloor`$
+until the actual layout fits, counting the caller's sign bit.
+At $`s=0`$ the indicators are X gates. The two one-bit banks, the
+bit $`e`$, two phase helpers and a sign bit need at most six wires
+beyond the $`p`$ selectors. By §8.5 the largest feasible $`H`$ has order
+$`\min(\sqrt M,B)`$, as a sufficiently small constant fraction of
+this minimum rounded down to a power of two always fits for large
+$`n`$. This gives the bounds of §8.6 with at most $`O(n)`$ trials.
+
+For smaller budgets use §8.8. To implement §8.7 when $`p\ge16`$,
+take $`\ell=\lfloor p/8\rfloor`$ and apply the same descending search
+on the low field with the $`p-\ell`$ high wires. Since
+$`p-\ell\ge\ell+6`$, at least $`s=0`$ fits. Asymptotically the chosen
+$`H`$ has order $`\ell`$. This preserves the bounds of §8.7.
+Each of the $`2^{p-\ell}`$ labels costs
+$`2^\ell\,\mathrm{poly}(n)`$ bit operations including its conjunction.
+For $`p<16`$ use the direct conjunctions. In particular the two
+reserved outputs in §8.8 suffice even at $`B=0`$.
+
+Assign private wire intervals by summing concurrent allocations and
+reusing returned scratch between sequential operations. For each
+subword record its T-depth, adding depths in series and taking the
+maximum in parallel. Assign the resulting layer offsets to its gates,
+reversing and adjointing the actual words for inverse calls. A stable
+sort by T layer and intervening Clifford interval preserves the
+required order on shared controls. This needs no array indexed by
+both time and wire. All final indices have $`O(n+1)`$ bits.
+The polynomial overhead for addressing, sorting and writing out the
+gates keeps the total at $`N\,\mathrm{poly}(n)`$ bit operations.
+Taking $`B=\lceil\sqrt N\rceil`$ gives the circuit of Theorem 1.
+Varying the budget covers Theorem 3.
 
 [Next · Discussion](09-discussion.md)

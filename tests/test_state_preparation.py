@@ -2,7 +2,7 @@
 
 The Walsh tests use all ten suffix wires. The rotation tests use explicit
 small unitaries, including phase and inverse errors. They check the reduction
-to lookup, without synthesizing the fixed finite net of suffix circuits.
+to lookup. The actual generator is exercised in test_compile_state.py.
 """
 
 from fractions import Fraction
@@ -102,7 +102,9 @@ class StatePreparationTests(unittest.TestCase):
         steps.append(ceil((2**2 - 1) / (slope - 1)))
         self.assertEqual(steps, [970, 19, 22])
         self.assertLessEqual(sum(steps), M)
-        self.assertLess(Fraction(7, M) + Fraction(1, 256), Fraction(1, 64))
+        delta = Fraction(1, M) + Fraction(1, 1 << 16)
+        self.assertLess(2 * delta + 4 * delta * (1 + delta), 7 * delta)
+        self.assertEqual(7 * delta, Fraction(455, 65536))
 
     def test_all_suffix_sectors_after_amplification(self):
         rng = np.random.default_rng(20261219)
@@ -134,18 +136,18 @@ class StatePreparationTests(unittest.TestCase):
 
     def test_complex_amplification_at_the_error_boundary(self):
         # Test radial, transverse and phase errors independently of the
-        # sign-table search, which can produce much smaller residuals.
+        # sign selection, which can produce much smaller residuals.
         v = np.array([1, 0, 0, 0], dtype=complex)
         for direction in ((1, 0), (-1, 0), (1j, 0), (0, 1j)):
             z = v / 2
-            z[:2] += np.array(direction) / M
+            z[:2] += np.array(direction) * (65 / 65536)
             g = z.copy()
             g[2] = 1j * np.sqrt(1 - np.linalg.norm(z)**2)
             reflect_g = 2 * np.outer(g, g.conj()) - np.eye(4)
             actual = reflect_g @ np.diag([-1, -1, 1, 1]) @ g
             predicted = 2 * z + (1 - 4 * np.linalg.norm(z)**2) * g
             self.assertLess(np.linalg.norm(actual - predicted), 1e-14)
-            self.assertLess(np.linalg.norm(actual - v), 7 / M)
+            self.assertLess(np.linalg.norm(actual - v), 455 / 65536)
 
     def test_sign_echo_on_every_column_and_entangled_inputs(self):
         # All three-bit predicates and all input columns, including y=1.
@@ -225,27 +227,6 @@ class StatePreparationTests(unittest.TestCase):
                     self.assertLess(np.linalg.norm(true - desired, ord=2), 2 * error + 1e-13)
         self.assertEqual(pairs, 120)
 
-    def test_special_unitary_completion_with_zero_blocks(self):
-        rng = np.random.default_rng(739)
-        for _ in range(64):
-            target = rng.normal(size=(8, 4)) + 1j * rng.normal(size=(8, 4))
-            target[rng.integers(0, 8)] = 0
-            target /= np.linalg.norm(target)
-            output = np.zeros_like(target)
-            for index, row in enumerate(target):
-                weight = np.linalg.norm(row)
-                unitary = np.eye(4, dtype=complex)
-                if weight:
-                    column = row / weight
-                    rest = rng.normal(size=(4, 3)) + 1j * rng.normal(size=(4, 3))
-                    unitary, _ = np.linalg.qr(np.column_stack((column, rest)))
-                    unitary[:, 0] *= np.vdot(unitary[:, 0], column)
-                    unitary[:, -1] *= np.linalg.det(unitary).conjugate()
-                self.assertLess(abs(np.linalg.det(unitary) - 1), 1e-12)
-                self.assertLess(np.linalg.norm(unitary.conj().T @ unitary - np.eye(4)), 1e-12)
-                output[index] = weight * unitary[:, 0]
-            self.assertLess(np.linalg.norm(output - target), 1e-12)
-
     def test_prefix_and_complex_suffix_together(self):
         # Apply two disjoint conditional words to the actual amplified
         # vector. They write different literal phases and different suffix
@@ -270,9 +251,9 @@ class StatePreparationTests(unittest.TestCase):
                 for state in (output, ideal):
                     pairs = state[:, index].reshape(-1, 2)
                     pairs[:] = pairs @ word.T
-        self.assertLess(np.linalg.norm(ideal - target), 1 / 256)
+        self.assertLess(np.linalg.norm(ideal - target), 172 / 65536)
         self.assertLess(np.linalg.norm(output - ideal), 7 / M)
-        self.assertLess(np.linalg.norm(output - target), 11 / M)
+        self.assertLess(np.linalg.norm(output - target), (455 + 172) / 65536)
 
 
 if __name__ == "__main__":
