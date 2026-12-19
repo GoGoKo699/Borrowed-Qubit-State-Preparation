@@ -26,11 +26,14 @@ After NumPy is installed the suite runs offline. The checks require no other rep
 | [§§5 and 7.1. Operators](tests/test_clock_operators.py) | Orthogonal projectors, adjacent edge products, counter comparisons and window order |
 | [§6. Routing](tests/test_key_routing.py) | Off-key mixing, reversible shuffles, ternary trees, Hankel packing and constructed cases requiring nonzero shifts |
 | [§7.1. Alignment](tests/test_clock_alignment.py) | Four-visit products, disjoint edge sets, aligned shifts for every mismatch and odd label through four clocks, and seeded samples through 31 clocks |
+| [§§8.5–8.6. Workspace budgets](tests/test_workspace_tradeoff.py) | Two traversal passes on every selector input through seven levels, a one-pass counterexample, controlled blocks and their inverses, four-corner lookup and rounding bank sizes |
+| [§§8.7–8.8. Output wires alone](tests/test_output_only.py) | One-spare-bit conjunctions through twelve controls, one-helper lookup, exact signs on arbitrary reserved outputs, both choices of suffix target and the two-stage error bound |
+| [§8.9. Counting](tests/test_width_counting.py) | Reconstruction of signed Pauli products from commutation and kernel data, including imaginary phases, compared with dense matrices and small Clifford+T circuits |
 | [Manuscript navigation](tests/test_documents.py) | Internal links and heading anchors, chapter order and Markdown math delimiters |
 
 ## Where the checks stop
 
-Exact integer, rational and permutation checks are supplemented with small floating-point complex matrices. Some tests substitute an operation's proved action. For instance the state tests use exact XORs, and the lookup tests use indicator shifts. The larger shifted-routing cases track selected payloads. Small instances check the full permutation.
+Exact integer, rational and permutation checks are supplemented with small floating-point complex matrices. Some tests substitute an operation's proved action. For instance the state tests use exact XORs, and the lookup tests use indicator shifts. The larger shifted-routing cases track selected payloads. Small instances check the full permutation. The workspace tests use completed bilinear operations and low-address lookups. The two-output error check models approximate vectors, and the Pauli tests verify finite reconstructions. Neither test supplies an asymptotic lower bound.
 
 The suite does not build a universal suffix net, compile every recursive circuit to elementary gates, prove an asymptotic bound or certify priority. The [proof](paper/02-results.md) supplies the reasoning that connects the component identities to one circuit.
 

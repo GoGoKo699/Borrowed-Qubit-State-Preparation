@@ -6,13 +6,25 @@ The notes below identify the specific ingredients used in the [manuscript](READM
 
 David Gosset, Robin Kothari and Kewen Wu, [Quantum State Preparation with Optimal T-Count](https://arxiv.org/pdf/2411.04790), [Quantum 10, 2168 (2026)](https://doi.org/10.22331/q-2026-07-22-2168).
 
-Theorems 1.1 and 4.1 give the T-count comparison and lower bound. See the discussion on page 7 for the simultaneous count question. Lemmas 3.2, 3.4 and 3.5 and §3.3 give the sign-column, residual and amplification approach behind [Section 3](paper/03-state-preparation.md). For earlier work on reduction to Boolean queries see Gregory Rosenthal, [Efficient Quantum State Synthesis with One Query](https://arxiv.org/abs/2306.01723).
+Theorems 1.1 and 4.1 give the T-count comparison and lower bound. See the discussion on page 7 for the simultaneous counts, the ancilla tradeoff and T-depth. Lemmas 3.2, 3.4 and 3.5 and §3.3 give the sign-column, residual and amplification approach behind [Section 3](paper/03-state-preparation.md). For earlier work on reduction to Boolean queries see Gregory Rosenthal, [Efficient Quantum State Synthesis with One Query](https://arxiv.org/abs/2306.01723).
 
 ## LKS
 
 Guang Hao Low, Vadym Kliuchnikov and Luke Schaeffer, [Trading T gates for dirty qubits in state preparation and unitary synthesis](https://arxiv.org/pdf/1812.00954).
 
-Appendix C, Theorems 1 and 2, gives the dirty indicator and data lookup constructions behind [Section 4](paper/04-lookup.md). The comparison in [Section 9](paper/09-discussion.md) uses a single output bit.
+Appendix C, Theorems 1 and 2, gives the dirty indicator and data lookup constructions behind [Section 4](paper/04-lookup.md). The comparison in [Section 9](paper/09-discussion.md) uses a single output bit. Section 5, equations (13)–(15), gives the Pauli counting argument behind our [width-dependent lower bound](paper/08-counts.md#89-a-common-hard-target-across-budgets).
+
+## Barenco
+
+A. Barenco, C. H. Bennett, R. Cleve, D. P. DiVincenzo, N. Margolus, P. Shor, T. Sleator, J. Smolin and H. Weinfurter, [Elementary gates for quantum computation](https://arxiv.org/abs/quant-ph/9503016).
+
+Lemma 7.3 gives the split of a multicontrolled gate with one extra bit. [§8.7](paper/08-counts.md#87-exact-lookup-with-one-borrowed-bit) only needs a polynomial-cost recursion with exact borrowed return.
+
+## Nie and Zi
+
+Junhong Nie and Wei Zi, [Nearly optimal quantum circuits for Boolean oracles](https://arxiv.org/abs/2607.28402).
+
+See the general total-function size and depth bounds in the abstract for the comparison in [§9.2](paper/09-discussion.md#92-which-bounds-were-already-known).
 
 ## Circuit ingredients
 

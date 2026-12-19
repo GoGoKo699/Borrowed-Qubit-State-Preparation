@@ -6,7 +6,11 @@ This manuscript develops the state preparation result from [Hopf Frame Compilati
 
 The [earlier statement](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/manuscript/PUBLICATION_SCOPE.md) prepares a state through a prescribed frame with one initialized ancilla and a joint error guarantee. [Theorem 1](paper/02-results.md#22-the-state-preparation-theorem) prescribes only the output vector. Its proof uses ten output qubits twice, keeps the residual amplitude in the output space and makes every auxiliary operation return its borrowed inputs exactly. This argument does not give a zero-ancilla theorem for an entire prescribed frame.
 
-The proof uses only single-bit lookup. For this case a rectangular CNOT construction suffices to prove the total gate count. The general word-query tradeoffs, Clifford synthesis for arbitrary layers, frame constructions and research history remain in the source project.
+The state reduction uses only single-bit lookup. For this case a rectangular CNOT construction suffices to prove the total gate count. The general word-query tradeoffs, Clifford synthesis for arbitrary layers, frame constructions and research history remain in the source project.
+
+## The workspace theorem
+
+[Theorem 3](paper/02-results.md#24-the-workspace-tradeoff) extends the [first release](https://github.com/GoGoKo699/Borrowed-Qubit-State-Preparation/tree/v1.0.0) to arbitrary budgets. Its selected blocks adapt the [two-pass traversal](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/docs/BLOCKED_BILINEAR_LOOKUP.md#2-select-a-bilinear-block-with-dirty-traversal) to a single output, one temporary target and the rectangular CNOT bound. The one-helper lookup and the two reserved outputs in §§8.7–8.8 extend the state argument to zero external wires. The lower bound in §8.9 builds on [prior Pauli counting](REFERENCES.md#lks). These results concern fixed-error state preparation and do not change the full-frame guarantee.
 
 ## Correspondence
 
