@@ -2,6 +2,8 @@
 
 This manuscript develops the state preparation result from [Hopf Frame Compilation at revision d4c1278](https://github.com/GoGoKo699/Hopf-Frame-Compilation/tree/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877). The links below identify mathematical antecedents. The proofs and checks in this repository have no runtime dependency on that project.
 
+The source revision is [v1.1.0](https://github.com/GoGoKo699/Hopf-Frame-Compilation/releases/tag/v1.1.0). The [bibliographic entry](REFERENCES.md#hopf-frame-compilation) uses the title of that version. Its signed-clock construction precedes this paper. The source links below remain fixed as the two manuscripts develop.
+
 ## What changed
 
 The [earlier statement](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/manuscript/PUBLICATION_SCOPE.md) prepares a state through a prescribed frame with one initialized ancilla and a joint error guarantee. [Theorem 1](paper/02-results.md#22-the-state-preparation-theorem) prescribes only the output vector. Its proof uses ten output qubits twice, keeps the residual amplitude in the output space and makes every auxiliary operation return its borrowed inputs exactly. This argument does not give a zero-ancilla theorem for an entire prescribed frame.

@@ -8,6 +8,8 @@ How much does it cost to prepare a quantum state if every spare qubit already ho
 
 [Read the paper](paper/01-introduction.md) · [Count theorem](paper/02-results.md#26-precision-and-workspace) · [Depth separation](paper/02-results.md#27-the-cost-of-initialization) · [Verification](VERIFICATION.md) · [References](REFERENCES.md)
 
+The output qubits start at zero. Only the prepared vector is prescribed, so the circuit can choose the remaining columns. For a prescribed operator, including all the marker columns used in gradient readout, see [Hopf Frame Compilation](https://github.com/GoGoKo699/Hopf-Frame-Compilation). The two constructions share [exact lookup with signed clocks](REFERENCES.md#hopf-frame-compilation).
+
 ## A single qubit exhibits the separation
 
 Prepare the same state at error $`2^{-k}`$ for increasing $`k`$.
@@ -94,6 +96,6 @@ The [checks](VERIFICATION.md) exercise finite instances of the proof, including 
 
 ## Origin
 
-This manuscript grew out of [Hopf Frame Compilation](https://github.com/GoGoKo699/Hopf-Frame-Compilation). The full-frame results and research history remain there. The [provenance note](PROVENANCE.md) identifies the source revision and the changes for this paper. The proof and tests can be read and run independently.
+The [provenance note](PROVENANCE.md) traces each shared construction to its source revision. The proofs and checks here are self-contained. The [first release](https://github.com/GoGoKo699/Borrowed-Qubit-State-Preparation/tree/v1.0.0) covers the original fixed-accuracy result. For the workspace, preprocessing and precision theorems, cite the revision you use.
 
 [Citation metadata](CITATION.cff) · [MIT license](LICENSE)

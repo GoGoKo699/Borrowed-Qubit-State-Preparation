@@ -16,6 +16,8 @@ Thus a clean supply gives exact lookup with constant T-depth, $`O(\sqrt M)`$ T g
 
 ## 9.2. Which bounds were already known?
 
+[Hopf Frame Compilation, Theorem 3](../REFERENCES.md#hopf-frame-compilation) gives exact Boolean lookup at the same T-depth and T-count orders. Sections 4–7 develop its signed-clock construction for this paper. The rectangular CNOT synthesis in §8.1 gives the scalar gate count directly. Sections 8.5–8.8 handle smaller budgets down to the output wires alone. The [source map](../PROVENANCE.md) separates the common ingredients from the direct state construction.
+
 [Gosset, Kothari and Wu](../REFERENCES.md#gkw) give optimal T-count for state preparation, including its dependence on accuracy. We use their sign-column method at fixed accuracy. The ten output qubits that select the columns also carry the final complex suffix. This lets the amplification error stay entirely within the output register.
 
 [Low, Kliuchnikov and Schaeffer](../REFERENCES.md#lks), Appendix C, already give arbitrary-target lookup with $`O(\sqrt M)`$ T gates and dirty qubits. Their second tradeoff at $`b=\lambda=1`$ gives an ordinary-depth upper bound of $`O(\sqrt M+\log^2 M)`$ in our notation. Ordinary depth includes the intervening Cliffords. An upper bound on it cannot rule out shallow T-depth. Here the contribution is a simultaneous guarantee on T-depth, both counts and the state of the workspace.
