@@ -20,6 +20,10 @@ Thus a clean supply gives exact lookup with constant T-depth, $`O(\sqrt M)`$ T g
 
 [Low, Kliuchnikov and Schaeffer](../REFERENCES.md#lks), Appendix C, already give arbitrary-target lookup with $`O(\sqrt M)`$ T gates and dirty qubits. Their second tradeoff at $`b=\lambda=1`$ gives an ordinary-depth upper bound of $`O(\sqrt M+\log^2 M)`$ in our notation. Ordinary depth includes the intervening Cliffords. An upper bound on it cannot rule out shallow T-depth. Here the contribution is a simultaneous guarantee on T-depth, both counts and the state of the workspace.
 
+The width dependence also has antecedents. Section 5 of [Low, Kliuchnikov and Schaeffer](../REFERENCES.md#lks) counts Pauli rotations and a final Clifford. At fixed error the resulting bound has a subtraction of order $`q^2`$ in the lower bound on the width–T-count product, where $`q`$ is physical width. [Section 8.9](08-counts.md#89-a-common-hard-target-across-budgets) records the images of only the output generators, then compresses their Pauli relations to treat all widths together. [Nie and Zi](../REFERENCES.md#nie-and-zi) give size $`O(2^p/\log(p+m))`$ for a scalar Boolean oracle with $`p`$ input bits and $`m`$ ancillas in their stated range. Their depth metric counts ordinary circuit layers.
+
+**Where the clock construction matters.** For a bank of size $`H=2^s`$, the direct method of §5.1 alone has depth $`O(\log^2(s+2))`$ and volume $`O(H\,\mathrm{poly}(s))`$. Applying the three-block normalization of §7.3 to that method gives linear volume while retaining its depth. Thus even the elementary method suffices when $`N/W^2`$ dominates $`\log^2(n+2)`$. The signed clocks extend the matching depth bounds to much larger widths, including the sublogarithmic example in [Theorem 3](02-results.md#24-the-workspace-tradeoff).
+
 The catalytic constructions of [Folkertsma et al.](../REFERENCES.md#fmss) include diagonal gates at fixed levels of the Clifford hierarchy. A general truth table can have degree increasing with the address length. Applying a fixed-level result to this problem would require additional control of the level dependence.
 
 ## 9.3. Limits of a classical degree argument
@@ -30,8 +34,8 @@ In a general Clifford+T circuit, Hadamards between phase layers can create super
 
 ## 9.4. What remains open?
 
-Can one achieve constant T-depth with *only borrowed* auxiliary qubits while keeping both count bounds? Even an answer for exact scalar lookup would be informative. A positive answer there would transfer to state preparation through Section 3. A lower bound for that particular lookup would still leave other ways to prepare a state.
+At width $`\Theta(\sqrt N)`$, can one achieve constant T-depth with *only borrowed* auxiliary qubits and both optimal counts? More generally, can one remove the additive $`d(n)`$ in Theorem 3? The lower bound from the number of available T sites already matches the construction when $`N/W^2=\Omega(d(n))`$. It leaves a gap close to square-root width. Even an answer for exact scalar lookup would be informative. A positive answer there would transfer to state preparation through Section 3. A lower bound for that particular lookup would still leave other ways to prepare a state.
 
-The present bounds are asymptotic. They permit deep Clifford networks, exponential borrowed space and very large constants in the finite suffix list. They give no efficient classical preprocessing bound or estimate of execution time on a particular device. The state theorem prescribes a single vector at fixed error. It places no approximation requirement on the remaining columns of the output unitary.
+The present bounds are asymptotic. They permit deep Clifford networks and very large constants in the finite suffix list. The fastest construction uses exponentially many borrowed qubits. We give no efficient classical preprocessing bound or estimate of execution time on a particular device. The state theorem prescribes a single vector at fixed error. It places no approximation requirement on the remaining columns of the output unitary.
 
 [References](../REFERENCES.md) · [Manuscript contents](../README.md)

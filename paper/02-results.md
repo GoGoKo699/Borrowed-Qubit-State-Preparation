@@ -62,4 +62,73 @@ For $`p=0`$ use a fixed X or identity. Since the equality holds on a basis it al
 
 **Proof dependencies.** [Section 4](04-lookup.md) reduces Theorem 2 to an exact indicator and a binary linear map. [Section 5](05-clocks.md) builds arithmetic and short relative readout directly from elementary gates. [Section 6](06-routing.md) removes temporary clean work. [Section 7](07-depth.md) uses those operations to construct the indicator, first directly and then by recursion on strictly smaller inputs. [Section 8](08-counts.md) synthesizes the binary linear map. The direct construction already gives sublogarithmic T-depth, even if the recursive improvement is omitted.
 
+## 2.4. The workspace tradeoff
+
+Let $`B\ge 0`$ be an integer budget for borrowed wires. The $`n`$ outputs
+also count toward physical width. Define
+
+```math
+\begin{aligned}
+W&=\min\{n+B,\sqrt N\},\\
+L&=\log_2(W+2).
+\end{aligned}
+```
+
+The cap at $`\sqrt N`$ marks the scale where both count bounds stop
+improving. It places no restriction on the supplied budget.
+
+**Theorem 3.** For every target in Theorem 1 and every budget $`B`$,
+one circuit satisfies the same vector error and exact workspace return
+with $`b\le B`$, no initialized ancillas, and
+
+```math
+\begin{aligned}
+T&=O(N/W),\\
+G+T&=O(N/L),\\
+D_T&=O(N/W^2+d(n)).
+\end{aligned}
+```
+
+Conversely, with probability at least $`1-2^{-\Omega(N)}`$ over a
+Haar-random target, the following lower bounds hold for that **same
+target**, simultaneously for every budget and every circuit meeting
+the preparation guarantee.
+
+```math
+\begin{aligned}
+T&=\Omega(N/W),\\
+G+T&=\Omega(N/L),\\
+D_T&=\Omega(N/W^2).
+\end{aligned}
+```
+
+All constants are independent of $`n`$ and $`B`$. Both counts are
+worst-case optimal at every budget. In particular, achieving
+$`T=O(\sqrt N)`$ for all targets forces $`B=\Omega(\sqrt N)`$, since
+$`n=o(\sqrt N)`$. T-depth is also worst-case
+optimal whenever $`N/W^2=\Omega(d(n))`$. The additive $`d(n)`$ in the
+upper bound is the cost of the indicator construction. Optimal
+T-depth at square-root width remains open.
+
+To compare three budgets, put $`R=\sqrt N`$ and
+$`u=(\log_2 n)^{1/4}`$. Round nonintegral budgets down. Each
+column gives worst-case bounds achieved together.
+
+| $`B`$ | $`0`$ | $`R/u`$ | $`R`$ |
+| --- | --- | --- | --- |
+| $`T`$ | $`\Theta(\frac{N}{n})`$ | $`\Theta(Ru)`$ | $`\Theta(R)`$ |
+| $`G+T`$ | $`\Theta(\frac{N}{\log n})`$ | $`\Theta(\frac{N}{n})`$ | $`\Theta(\frac{N}{n})`$ |
+| $`D_T`$ | $`\Theta(\frac{N}{n^2})`$ | $`\Theta(u^2)`$ | $`O(d(n))`$ |
+
+The depth $`\Theta(u^2)=\Theta(\sqrt{\log n})`$ in the middle column follows because $`d(n)=(\log n)^{o(1)}`$. A growing
+T-depth can therefore be both **sublogarithmic and optimal** under
+a specified width limit. The price of that limit is visible in the
+T-count.
+
+[Section 8](08-counts.md#85-selecting-a-block-of-a-truth-table)
+proves the upper bound by selecting small blocks of a truth table.
+At zero budget two outputs serve temporarily as the only extra wires
+for the other outputs. The lower bound counts the information a
+circuit can encode in its choice of Cliffords and T gates.
+
 [Next · State preparation without initialized ancillas](03-state-preparation.md)
