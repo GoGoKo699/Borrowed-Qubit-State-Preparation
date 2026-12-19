@@ -29,6 +29,8 @@ Give each implementation the same sufficiently large $`\Theta(k)`$ auxiliary bud
 
 The [borrowed lower bound](paper/13-lower-bounds.md#134-approximate-return-for-a-fixed-witness) survives approximate return. It suffices to test the output, the borrowed qubits and an inaccessible reference **jointly** on one maximally entangled input. Both [clean constructions](paper/14-initialization.md) return all helpers to zero exactly. Optimal clean T-depth at these counts remains open.
 
+What if just $`a`$ helpers start at zero? Write $`t=\min(k,a+1)`$. At the same linear counts, [§14.5](paper/14-initialization.md#145-two-consequences) gives a lower bound $`\Omega(k/t)`$ and a construction of depth $`O((k/t)\sqrt{\log(t+2)})`$. A bounded supply of initialized qubits therefore leaves the linear depth requirement intact.
+
 ## Precision and workspace
 
 Let $`N=2^n`$ for $`n`$ output qubits, $`k\ge6`$ an integer and $`B\ge0`$ the auxiliary budget. Put $`q=n+B`$ and $`W_k=\min(q,\sqrt{Nk})`$. [Theorem 5](paper/02-results.md#26-precision-and-workspace) gives a single measurement-free Clifford+T circuit for every complex unit vector, with vector error below $`2^{-k}`$.
@@ -40,7 +42,8 @@ Let $`N=2^n`$ for $`n`$ output qubits, $`k\ge6`$ an integer and $`B\ge0`$ the au
 | Borrowed T-depth | $`O(k+d(n)+Nk/q^2)`$ |
 | Initialized helpers required | **Zero** |
 
-Here $`d(n)=2^{O(\sqrt{\log\log(n+4)})}`$. The circuit implements $`U\otimes I_b`$ on the whole space for $`b\le B`$, including when the borrowed register is entangled with another system. Only $`U|0^n\rangle`$ must approximate the target. Both count lower bounds hold on a common set of Haar-typical targets across budgets even if every auxiliary is initialized and may be discarded. Individual targets can be easier.
+Here $`d(n)=2^{O(\sqrt{\log\log(n+4)})}`$. The circuit implements $`U\otimes I_b`$ on the whole space for $`b\le B`$, including when the borrowed register is entangled with another system. Only $`U|0^n\rangle`$ must approximate the target.
+The [converse](paper/13-lower-bounds.md#135-approximate-return-for-typical-targets) holds for a common set of Haar-typical targets across all budgets and splits. Initialized helpers can be discarded. The borrowed part needs only the same approximate joint test as in the one-qubit example. With no borrowed wires the test concerns the output alone.
 
 Native T-depth counts T or inverse T layers on distinct physical sites. Clifford circuits between layers can be deep. Their elementary gates count toward total size. [Coherent state loading](paper/15-loading.md) extends the construction to a superposition of addresses, retaining relative phases.
 
@@ -65,7 +68,11 @@ A [Walsh recursion](paper/03-state-preparation.md#32-the-prefix-and-its-equal-we
 
 For variable precision, [§12.6](paper/12-word-lookup.md#126-deterministic-synthesis-time) gives $`N\,\mathrm{poly}_c(n)`$ deterministic bit operations for $`k\le cn`$ with fixed $`c`$. The general bound is $`N\,2^{O(k)}\mathrm{poly}(n+k)`$.
 
+Both compilers can read an [optimal-length description](paper/12-word-lookup.md#an-optimal-length-input) of the target. It uses $`O(N)`$ bits at fixed error or $`O(Nk)`$ at variable precision. Decoding produces the dyadic samples used internally.
+
 ## Manuscript
+
+For the depth separation, read [the model](paper/02-results.md#21-the-circuit-model), [the joint test](paper/02-results.md#26-precision-and-workspace), [the lower bound](paper/13-lower-bounds.md#132-a-common-denominator-for-all-small-minors) through §13.4 and [the initialized construction](paper/14-initialization.md). The full argument follows the order below.
 
 1. [Introduction](paper/01-introduction.md) explains why initialization matters.
 2. [Computational model and main results](paper/02-results.md) states all six theorems.
@@ -79,7 +86,7 @@ For variable precision, [§12.6](paper/12-word-lookup.md#126-deterministic-synth
 10. [State preparation at arbitrary precision](paper/10-precision.md) uses two filters and a common amplification angle.
 11. [Rotations on borrowed qubits](paper/11-rotations.md) implements a chosen word and removes the temporary initialization.
 12. [Word lookup and classical compilation](paper/12-word-lookup.md) counts gates, wires and deterministic generation time.
-13. [Lower bounds and approximate return](paper/13-lower-bounds.md) derives the determinant bound for a single entangled input.
+13. [Lower bounds and approximate return](paper/13-lower-bounds.md) uses one entangled input for the fixed witness and the typical-target bounds.
 14. [What initialization buys](paper/14-initialization.md) proves the clean depth bounds and the separation.
 15. [Coherent state loading](paper/15-loading.md) extends the tradeoff to address-dependent states.
 
@@ -92,7 +99,7 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-The [checks](VERIFICATION.md) exercise finite instances of the proof, including phases, reversals and entangled inputs. The fixed-error [runnable example](VERIFICATION.md#generating-a-circuit) generates the tables and streams a reference Clifford+T circuit. Its simple lookup expansion is for verification. The variable-precision tests cover individual constructions and proof identities. The [proof of the resource bounds](paper/08-counts.md#810-generating-the-native-gate-list) uses a more efficient, recursive implementation.
+The [checks](VERIFICATION.md) exercise finite instances of the proof, including phases, reversals and entangled inputs. The fixed-error [runnable example](VERIFICATION.md#generating-a-circuit) generates the tables and streams a reference Clifford+T circuit. Its simple lookup expansion is for verification. The variable-precision tests cover individual constructions and proof identities. The optimized schedules are given in [§8.10](paper/08-counts.md#810-generating-the-native-gate-list) at fixed error and [§12.4](paper/12-word-lookup.md#124-fitting-the-rotation-words-at-every-width) at variable precision.
 
 ## Origin
 

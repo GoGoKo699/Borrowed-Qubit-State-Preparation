@@ -46,6 +46,12 @@ inverse T and CNOT. Each `("XOR", p, target, helper, table)` adds the
 byte indexed by the first $`p`$ wires into the target modulo two,
 returning the helper exactly.
 
+The [compact input alternative](paper/12-word-lookup.md#an-optimal-length-input)
+is decoded before calling `compile_state`. The [worked test](tests/test_compile_state.py)
+encodes signed coordinates, recovers them from the bit stream, rounds
+the normalized vector using integer square roots and replays the resulting
+program. The generator's input format is unchanged.
+
 The default layout uses ten index bits for large states, with two
 external wires in the reference expansion. Set `output_only=True`
 to use the output wires alone. The [reference expansion](preprocessing/reference.py)
@@ -82,15 +88,16 @@ asymptotic quantum gate and depth bounds.
 | [§§11–12. Words and lookup](tests/test_precision_words.py) | Exact center counterexample, geometric source, a long algebraic word under both embeddings, translated key sectors and two-bit lookup on arbitrary old values |
 | [§13. Minor bound](tests/test_precision_bounds.py) | Multiplicities in the extreme tail of a parallel layer and integer norms of lattice points near one third |
 | [§13. Joint return](tests/test_joint_return.py) | Pauli transfer sums against normalized entangled inputs, nonscalar determinants in both embeddings, a discarded helper, and a Bell pair whose marginals miss a phase change |
+| [§13.5. Repeated roots](tests/test_joint_return.py) | Shifted Sylvester determinant from the discarded-helper circuit. Exact integer evaluations at 65 points check the degree-64 identity, including its order-20 zero and first nonzero coefficient. |
 | [§14. Initialized rotation](tests/test_precision_words.py) | Both threshold endpoints and amplification with 32 lanes and 2,048 comparison labels |
-| §15. Coherent loading | [Literal row phases](tests/test_precision_filters.py) for a superposed address entangled with a reference and [address characters](tests/test_width_counting.py) of compressed Pauli products |
+| §15. Coherent loading | [Literal row phases](tests/test_precision_filters.py) for a superposed address entangled with a reference and [address characters](tests/test_width_counting.py) of compressed Pauli products on a mixed borrowed wire |
 | [Manuscript navigation](tests/test_documents.py) | Internal links and heading anchors, chapter order and Markdown math delimiters |
 
 ## Where the checks stop
 
 Exact integer, rational and permutation checks are supplemented with small floating-point complex matrices. Some tests substitute an operation's proved action. For instance the state tests use exact XORs, and the lookup tests use indicator shifts. The larger shifted-routing cases track selected payloads. Small instances check the full permutation. The workspace tests use completed bilinear operations and low-address lookups. The two-output error check models approximate vectors, and the Pauli tests verify finite reconstructions. Neither test supplies an asymptotic lower bound.
 
-The executable generator above targets **fixed error**. For variable precision, the tests exercise the filter rotations, dyadic coefficients and subspace identities directly. The translated-key check uses a reduced representation of the anticommutator, and the initialized check uses the resulting sign table. The joint-return tests compare the transfer formula and joint state for 36 isometries, including perturbed cases. The determinant examples use actual Clifford+T matrices. They are floating-point consistency checks. They do not implement the full variable-precision gate generator or the external fanout compilation.
+The executable generator above targets **fixed error**. For variable precision, the tests exercise the filter rotations, dyadic coefficients and subspace identities directly. The translated-key check uses a reduced representation of the anticommutator, and the initialized check uses the resulting sign table. The joint-return tests compare the transfer formula and joint state for 36 isometries, including perturbed cases. The determinant examples use actual Clifford+T matrices. One discarded-helper example has all 15 nonempty principal minors nonzero. The comparison with its characteristic polynomial uses floating point. The separate resultant identity for that polynomial uses exact arithmetic. They do not implement the full variable-precision gate generator or the external fanout compilation.
 
 The suite tests finite instances. It cannot establish the asymptotic running time, count and depth bounds or certify priority. The [proof](paper/02-results.md) supplies the reasoning that connects the component identities to one circuit.
 

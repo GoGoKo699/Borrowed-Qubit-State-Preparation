@@ -1,6 +1,8 @@
 """One entangled input, discarded helpers and the determinant in §13."""
 
+from fractions import Fraction
 from itertools import product
+from math import comb
 import unittest
 
 import numpy as np
@@ -54,6 +56,41 @@ def column_sum(v, a):
     return block
 
 
+# For the discarded-helper circuit below, the two characteristic
+# polynomials multiply to (x - 1/2)^4 (x^4 + 1/16). Clear with J=12.
+# Coefficients here and in the Sylvester matrix are in ascending order.
+NORM_POLY = tuple(16 * v for v in np.convolve(
+    [1, -8, 24, -32, 16], [1, 0, 0, 0, 16]
+).tolist())
+
+
+def shifted_resultant(t):
+    """Exact Sylvester determinant of F(x), F(x+t) by fraction-free elimination."""
+    f = NORM_POLY
+    n = len(f) - 1
+    shifted = [sum(comb(j, i) * f[j] * t**(j-i) for j in range(i, n+1))
+               for i in range(n+1)]
+    matrix = [[0]*i + list(row) + [0]*(n-1-i)
+              for row in (f, shifted) for i in range(n)]
+    previous = sign = 1
+    for j in range(2*n-1):
+        pivot = next((i for i in range(j, 2*n) if matrix[i][j]), None)
+        if pivot is None:
+            return 0
+        if pivot != j:
+            matrix[j], matrix[pivot] = matrix[pivot], matrix[j]
+            sign = -sign
+        row = matrix[j]
+        for other in matrix[j+1:]:
+            for col in range(j+1, 2*n):
+                value = row[j]*other[col] - row[col]*other[j]
+                other[col], rem = divmod(value, previous)
+                if rem:
+                    raise ArithmeticError("inexact Sylvester elimination")
+        previous = row[j]
+    return sign * matrix[-1][-1]
+
+
 class JointReturnTests(unittest.TestCase):
     def test_joint_input_and_transfer_agree(self):
         # Generic near-ideal isometries exercise the norm estimate without
@@ -81,6 +118,11 @@ class JointReturnTests(unittest.TestCase):
                 self.assertLessEqual(np.linalg.norm(block), d + 1e-12)
                 residual = block - np.eye(d*d) / 3
                 self.assertLessEqual(np.linalg.norm(residual), 2*error*d + 1e-12)
+                # Schur's bound applies without a normality assumption.
+                eigen_errors = abs(np.linalg.eigvals(residual))
+                self.assertLessEqual(np.linalg.norm(eigen_errors),
+                                     np.linalg.norm(residual) + 2e-12)
+                self.assertLessEqual(4 * np.sum(eigen_errors > 4*error + 1e-11), d*d)
                 if delta == 0:
                     # Dropping the transpose flips the reference Y sign.
                     np.testing.assert_allclose(residual, 0, atol=1e-13)
@@ -98,15 +140,16 @@ class JointReturnTests(unittest.TestCase):
         np.testing.assert_allclose(block, np.diag([1, -1, -1, 1])/3, atol=1e-13)
 
     def test_native_column_sums_and_conjugate_determinants(self):
-        # Two T layers, of sizes 2 and 1. The middle wire for a=1 is
-        # discarded after entangling it with the borrowed input.
+        # Two T layers of sizes 2 and 1. For a=1 the middle wire
+        # controls both neighbors before it is discarded.
+        reverse_cx = np.eye(4)[[0, 3, 2, 1]]
         for a in (0, 1):
-            det = []
-            for t in (T, Z @ T):
+            entangle = CX if not a else np.kron(reverse_cx, I) @ np.kron(I, CX)
+            det, polys = [], []
+            for sign, t in ((1, T), (-1, Z @ T)):
                 v = np.kron(t @ H, np.kron(np.eye(2**a), t))
                 if a:
                     v = np.kron(I, np.kron(H, I)) @ v
-                entangle = CX if not a else np.kron(CX, I) @ np.kron(I, CX)
                 v = np.kron(H @ t.conj().T, np.eye(2**(1+a))) @ entangle @ v
                 c = column_sum(v, a)
                 rho = joint_state(v[:, :2], 2**a)
@@ -115,13 +158,26 @@ class JointReturnTests(unittest.TestCase):
                 self.assertLessEqual(np.linalg.norm(c), 2 + 1e-13)
                 self.assertGreater(np.linalg.norm(c - np.trace(c)*np.eye(4)/4), .1)
                 z = np.linalg.det(np.eye(4) - 3*c)
+                if a:
+                    # Tracing the helper mixes the two branches equally.
+                    # The I,Z block is I/2. The X,Y block is a rotation
+                    # by pi/4 multiplied by sign/2.
+                    self.assertAlmostEqual(np.trace(rho @ rho), .5, places=12)
+                    self.assertAlmostEqual(np.linalg.det(c), 1/16, places=12)
+                    self.assertAlmostEqual(z, (13 - sign*6*np.sqrt(2))/16, places=12)
                 # The comparison uses every order, including order zero.
                 total = 1
                 for mask in range(1, 16):
                     idx = [i for i in range(4) if (mask >> i) & 1]
-                    total += (-3)**len(idx) * np.linalg.det(c[np.ix_(idx, idx)])
+                    minor = np.linalg.det(c[np.ix_(idx, idx)])
+                    if a:
+                        # All 15 principal minors contribute. The full
+                        # determinant has the smallest magnitude.
+                        self.assertGreaterEqual(abs(minor), 1/16 - 1e-13, mask)
+                    total += (-3)**len(idx) * minor
                 self.assertAlmostEqual(total, z, places=11)
                 det.append(z)
+                polys.append(np.poly(c))
             # For a=0 the top four exponents of layer one are 2,1,1,1.
             # One spectator repeats the maximal 2 four times for a=1.
             exponent = (5 if not a else 8) + 4
@@ -130,6 +186,24 @@ class JointReturnTests(unittest.TestCase):
             norm = (-2)**exponent * (det[0]*det[1]).real
             self.assertAlmostEqual(norm, round(norm), places=6)
             self.assertEqual(round(norm) % 3, pow(-2, exponent, 3))
+            if a:
+                self.assertEqual(round(norm), 1552)
+                scaled = 2**exponent * np.convolve(*polys)
+                np.testing.assert_allclose(scaled[::-1], NORM_POLY, atol=2e-10, rtol=0)
+
+    def test_shift_keeps_repeated_roots(self):
+        # Four copies of 1/2 and four simple roots give 4^2 + 4 equal
+        # ordered pairs. The remaining differences from the quartic roots
+        # come from opposite and adjacent vertices of a square. Check the
+        # entire degree-64 identity at 65 integer points, including zero.
+        def remaining(t):
+            cross = ((t + Fraction(1, 2))**4 + Fraction(1, 16)) * (
+                (t - Fraction(1, 2))**4 + Fraction(1, 16))
+            return 2**192 * cross**4 * (t**4 + 1) * (t**4 - Fraction(1, 4))**2
+
+        for t in range(65):
+            self.assertEqual(shifted_resultant(t), t**20 * remaining(t))
+        self.assertEqual(remaining(0), 2**164)
 
     def test_return_only_on_the_preparation_input(self):
         # The first CX disturbs work off the initialized helper subspace.

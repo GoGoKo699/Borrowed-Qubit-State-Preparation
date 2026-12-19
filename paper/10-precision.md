@@ -89,59 +89,27 @@ on integers of $`O(m+\log(2D))`$ bits.
 
 ### Choosing signs with a fourth-moment bound
 
-We use the sign recursion of
-[§3.2](03-state-preparation.md#32-the-prefix-and-its-equal-weight-approximation),
-adapted there from the sign columns of
-[Gosset, Kothari and Wu](../REFERENCES.md#gkw). For any real vector
-$`u`$, choose signs $`s_i`$ so that, with $`\odot`$ denoting
-entrywise multiplication,
-
-```math
-z=F(s\odot u),\quad
-\frac1D\sum_j z_j^4\le3\|u\|_2^4 .
-```
-
-In dimension one take the positive sign. Otherwise sign and transform
-the two halves recursively to obtain $`a,b`$ of length $`l=D/2`$.
-Choose a shift $`c`$ satisfying
-
-```math
-\sum_j a_j^2 b_{j\oplus c}^2
-\le \frac{\|a\|_2^2\|b\|_2^2}{l}.
-```
-
-The right side is the average over shifts. For a prefix $`c'`$
-of length $`r`$, group the squares of $`a,b`$ by the first $`r`$
-index bits and call the two lists of sums $`A',B'`$. Given that
-prefix, the partner of each index is uniform in its paired group.
-The conditional average is therefore
-
-```math
-\frac{2^r}{l}\sum_i A'_i B'_{i\oplus c'} .
-```
-
-Take the next bit giving the smaller average, breaking ties with zero.
-Build all lists by pairwise addition from the leaves. The costs of
-testing both extensions at each level sum to $`O(l)`$ by a geometric
-series. Multiply the input signs of the right half by the character
-$`(-1)^{i\cdot c}`$ to shift its transform. The new entries are
-$`a_j\pm b_{j\oplus c}`$.
-
-Let $`E_a=\|a\|_2^2/l`$ and $`E_b=\|b\|_2^2/l`$. These are the
-squared norms of the two input halves. In the fourth-power expansion
-the odd terms cancel. The shift bounds the mixed term, giving
+For any real vector $`u`$, choose signs $`s_i`$ by the
+[deterministic recursion in §3.2](03-state-preparation.md#deterministic-choice-of-a-real-column),
+adapted from the sign columns of
+[Gosset, Kothari and Wu](../REFERENCES.md#gkw). Write $`\odot`$ for
+entrywise multiplication. Since $`F=\sqrt D\,H_D`$, the fourth-moment
+bound there gives
 
 ```math
 \begin{aligned}
+z&=F(s\odot u),\\
 \frac1D\sum_j z_j^4
-&=\frac1l\sum_j(a_j^4+b_j^4)\\
-&\quad{}+\frac6l\sum_j a_j^2 b_{j\oplus c}^2\\
-&\le3E_a^2+3E_b^2+6E_a E_b\\
-&=3\|u\|_2^4 .
+&=D\sum_j \bigl[H_D(s\odot u)\bigr]_j^4\\
+&\le 3\|u\|_2^4 .
 \end{aligned}
 ```
 
-This proves the sign bound in $`O(D\log(2D))`$ operations.
+At each recursive split, dropping the Walsh normalization multiplies
+all candidate shift costs by the same positive factor. This preserves
+both the chosen shift and ties. For dyadic inputs we can therefore
+clear denominators and use integer sums and differences throughout
+the transforms, still in $`O(D\log(2D))`$ arithmetic operations.
 
 ### Correcting the deficient coordinates
 

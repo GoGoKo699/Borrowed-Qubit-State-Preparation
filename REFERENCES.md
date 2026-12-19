@@ -82,6 +82,8 @@ Pei Yuan and Shengyu Zhang, [Optimal (controlled) quantum state preparation and 
 
 ## Counting and arithmetic
 
+Uli Walther, [Lecture notes on Abstract Algebra](https://www.math.purdue.edu/~walther/teach/453/2023/453notes.pdf#page=115), Spring 2023, p. 115. The Sylvester determinant and its product formula are the standard identities used in [§13.5](paper/13-lower-bounds.md#135-approximate-return-for-typical-targets). Taking the lowest nonzero coefficient after a shift keeps the multiplicities needed in the return argument.
+
 Gregory Rosenthal, [Efficient Quantum State Synthesis with One Query](https://arxiv.org/abs/2306.01723), Theorems 1.7–1.8. In the stated precision range the optimal total size order $`Nk/n`$ is attainable over a suitable finite basis with ancillary space. [Theorem 5](paper/02-results.md#26-precision-and-workspace) fixes the basis, imposes a workspace budget and attains both count orders on the same circuit.
 
 David Gosset, Vadym Kliuchnikov, Michele Mosca and Vincent Russo, [An algorithm for the T-count](https://arxiv.org/abs/1308.4134), and Michael Beverland, Earl Campbell, Mark Howard and Vadym Kliuchnikov, [Lower bounds on the non-Clifford resources for quantum computations](https://arxiv.org/abs/1904.01124), give background on channel denominators and dyadic bounds. See also the [project antecedents](PROVENANCE.md#precision-and-initialization) for the determinant argument. [Section 13](paper/13-lower-bounds.md) derives the needed layer bound and its application to state preparation.
