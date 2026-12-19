@@ -57,3 +57,25 @@ Marten Folkertsma, Ian Mertz, Sergii Strelchuk and Sathyawageeswar Subramanian, 
 Suman Dutta, Anik Basu Bhaumik, Anupam Chattopadhyay and Subhamoy Maitra, [Optimal T-depth Quantum Circuits for Implementing Arbitrary Boolean Functions](https://reference-global.com/article/10.2478/qic-2025-0032?tab=article).
 
 See the published definition of optimality through multicontrolled Toffoli and Toffoli decompositions. [§9.3](paper/09-discussion.md#93-limits-of-a-classical-degree-argument) discusses the gate model.
+
+## Walsh
+
+K. de Leeuw, Y. Katznelson and J.-P. Kahane, *Sur les coefficients de Fourier des fonctions continues*, C. R. Acad. Sci. Paris, Sér. A **285**, 1001–1003 (1977). This is an antecedent for majorizing coefficients by a bounded function. [§10.2](paper/10-precision.md#102-a-bounded-walsh-transform) proves the finite dyadic Walsh result used here with a deterministic choice of signs.
+
+## Rotation synthesis
+
+* Jean Bourgain and Alex Gamburd, [A Spectral Gap Theorem in SU(d)](https://arxiv.org/abs/1108.6264), Theorem 1. Aram W. Harrow, Benjamin Recht and Isaac L. Chuang, [Efficient Discrete Approximations of Quantum Gates](https://arxiv.org/abs/quant-ph/0111031), Theorem 1. [§11.1](paper/11-rotations.md#111-a-fixed-alphabet) checks algebraicity and density before applying spectral expansion and the word-length bound.
+* Christopher M. Dawson and Michael A. Nielsen, [The Solovay–Kitaev algorithm](https://arxiv.org/abs/quant-ph/0505030). [§12.6](paper/12-word-lookup.md#126-deterministic-synthesis-time) uses a bounded number of balanced commutator refinements starting from a shared net.
+* Francisca Vasconcelos, [Depth-Optimal Quantum Compilation](https://arxiv.org/abs/2609.34659). Proposition 2 gives the exact amplification identity of [§11.7](paper/11-rotations.md#117-exact-amplification-and-return-of-the-key). Theorem 8 gives a logarithmic-depth approximation in the bit precision for Z rotations. Here exact amplification of the chosen algebraic word permits exact workspace return. [§14.3](paper/14-initialization.md#143-faster-comparison-at-linear-size) uses [FS](#fs) and a separate summation to keep both width and elementary size linear in the precision for a single rotation.
+
+## Controlled preparation
+
+Soichiro Yamazaki, Seiseki Akibue and Kaoru Sano, [Multi-qubit controlled gate synthesis without T-count overhead in the small-error limit](https://arxiv.org/pdf/2603.14202v3), Theorem 1. For $`p`$ address bits and maximum even individual synthesis cost $`m`$, their multiplexer construction uses $`m+O(\sqrt{2^p(m+1)})`$ T gates with $`O(m+p+1)`$ clean and $`O(\sqrt{2^p(m+1)})`$ dirty auxiliaries, all restored exactly. The square-root T-count scale has this precedent. [Sections 11](paper/11-rotations.md) and [12](paper/12-word-lookup.md) require no initialized helpers, account for every elementary gate and track width and T-depth. We claim no improvement in their leading coefficient.
+
+Pei Yuan and Shengyu Zhang, [Optimal (controlled) quantum state preparation and improved unitary synthesis by quantum circuits with any number of ancillary qubits](https://arxiv.org/abs/2202.11302), Quantum **7**, 956 (2023). Their cost model uses arbitrary single-qubit gates and CNOT and counts ordinary depth. [Section 15](paper/15-loading.md) gives a borrowed-workspace Clifford+T bound for this established task.
+
+## Counting and arithmetic
+
+Gregory Rosenthal, [Efficient Quantum State Synthesis with One Query](https://arxiv.org/abs/2306.01723), Theorems 1.7–1.8. In the stated precision range the optimal total size order $`Nk/n`$ is attainable over a suitable finite basis with ancillary space. [Theorem 5](paper/02-results.md#26-precision-and-workspace) fixes the basis, imposes a workspace budget and attains both count orders on the same circuit.
+
+David Gosset, Vadym Kliuchnikov, Michele Mosca and Vincent Russo, [An algorithm for the T-count](https://arxiv.org/abs/1308.4134), and Michael Beverland, Earl Campbell, Mark Howard and Vadym Kliuchnikov, [Lower bounds on the non-Clifford resources for quantum computations](https://arxiv.org/abs/1904.01124), give background on channel denominators and dyadic bounds. See also the [project antecedents](PROVENANCE.md#precision-and-initialization) for the determinant argument. [Section 13](paper/13-lower-bounds.md) derives the needed layer bound and its application to state preparation.

@@ -1,20 +1,34 @@
 # 1. Introduction
 
-An arbitrary $`n`$-qubit pure state has exponentially many amplitudes. Even at constant error, preparing a worst-case state requires exponentially many T gates. How much of that non-Clifford work has to be sequential if the computer has no spare qubits initialized to zero?
+Suppose a quantum computer can lend a register to a state preparation circuit but its contents must survive. The register may even be entangled with a computation elsewhere. How much would it help to replace these wires by the same number of qubits initialized to zero?
 
-We show that $`2^{O(\sqrt{\log\log(n+4)})}`$ sequential T layers suffice. The same circuit attains the optimal worst-case orders for both T-count and total elementary gate count. It borrows $`O(2^{n/2})`$ qubits. Their joint state can be unknown and entangled with the rest of a computation. The circuit acts exactly as the identity on this workspace. Only the output register needs an initial state.
+For measurement-free Clifford+T state preparation, **initialization leaves the optimal worst-case orders of both gate counts unchanged, yet can save an unbounded factor in T-depth at those counts**. Both conclusions compare circuits at the same workspace budget. The upper bounds with borrowed work return the entire register exactly, on every input. Only the prepared state carries approximation error.
 
-The distinction between an initialized and a borrowed qubit matters even for a single control. A CNOT into a zero wire records the control bit. A CNOT into a borrowed wire records a change whose starting value is unknown. A second use of the same wire can cancel the starting value. [Low, Kliuchnikov and Schaeffer](../REFERENCES.md#lks) use this principle for table lookup. We extend the idea to a set of quantum counters whose unknown phase labels need not agree.
+The separation already occurs for one fixed state,
+
+```math
+|\psi_*\rangle=\sqrt{2/3}|0\rangle+\sqrt{1/3}|1\rangle .
+```
+
+At error $`2^{-k}`$, supply a sufficiently large linear number of auxiliary wires. With T-count and total size both linear in $`k`$, a borrowed circuit needs $`\Theta(k)`$ T layers. Initialized wires allow a balanced comparison tree of depth $`O(\log k)`$, or $`O(\sqrt{\log k})`$ T-depth using [Folkertsma and Speelman](../REFERENCES.md#fs). The faster bound needs a separate construction to keep size linear. The simpler tree already gives the separation.
+
+Why does the initial state of the wires matter? The desired Z expectation is $`1/3`$. In the Pauli representation, Clifford+T circuits have entries of the form $`(u+v\sqrt2)/2^j`$ for integers $`u,v,j`$. Getting close to one third forces a large denominator. At first sight a wide T layer could provide it. But preserving the borrowed system also preserves a whole matrix of correlations with a reference. Its determinant witnesses how little one parallel layer can do per preserved correlation. [Theorem 6](02-results.md#27-the-cost-of-initialization) makes this precise even for approximate joint return on a single entangled input.
 
 ## 1.1. The resource question
 
-At fixed accuracy, [Gosset, Kothari and Wu](../REFERENCES.md#gkw) give the optimal T-count $`O(2^{n/2})`$ for arbitrary states. Their discussion asks how T-count trades against workspace, whether it can coexist with the optimal total gate count $`O(2^n/n)`$ and raises T-depth as a separate question. We impose both counts on one circuit. We additionally require a sublogarithmic number of T layers and exact return of every borrowed wire.
+Write $`N=2^n`$ for the number of amplitudes. [Gosset, Kothari and Wu](../REFERENCES.md#gkw) give the optimal T-count $`\Theta(k+\sqrt{Nk})`$ with ancillary space. They ask how T-count trades against workspace, whether it can coexist with optimal total gate count at fixed accuracy, and how small T-depth can be. [Theorem 5](02-results.md#26-precision-and-workspace) determines both worst-case count orders at all widths and integer precisions $`k\ge6`$. Even a circuit allowed to discard initialized work cannot asymptotically improve either worst-case count. One circuit with arbitrary borrowed inputs attains both. The lower bounds hold simultaneously across workspace budgets for a common set of Haar-typical targets.
 
-The initialization constraint is central. With a supply of clean qubits, the flattening theorem of [Folkertsma and Speelman](../REFERENCES.md#fs) leads to a constant-T-depth comparison at the same count orders. [Section 9](09-discussion.md) gives that deduction. Whether constant T-depth is possible at the same counts with only borrowed workspace remains open.
+Two comparisons delimit this result. [Rosenthal](../REFERENCES.md#counting-and-arithmetic) obtains optimal total size for a suitable finite basis in the precision range of that theorem. [Yamazaki, Akibue and Sano](../REFERENCES.md#controlled-preparation) attain the square-root T-count scale for multiplexed rotations by combining clean and dirty auxiliaries. Here we eliminate initialized helpers while retaining both counts and controlling native T-depth.
 
-The number of available wires changes the answer at smaller widths. Write $`N=2^n`$. When the total width $`q`$ lies between $`n`$ and $`\sqrt N`$, a Haar-random target requires $`\Omega(N/q)`$ T gates with high probability, so at least order $`N/q^2`$ T layers. We match that depth up to an additive $`2^{O(\sqrt{\log\log(n+4)})}`$ term. For example, at width $`\sqrt N/(\log n)^{1/4}`$ the optimal worst-case T-depth is $`\Theta(\sqrt{\log n})`$. Both count bounds for that width are attained in the same circuit.
+At fixed error $`1/64`$ and $`O(\sqrt N)`$ borrowed wires we get $`2^{O(\sqrt{\log\log(n+4)})}`$ T layers with $`O(\sqrt N)`$ T gates and $`O(N/n)`$ total gates. With clean wires, [§9.1](09-discussion.md#91-what-changes-with-initialized-workspace) gives constant T-depth. Whether constant T-depth suffices in the borrowed model at these counts remains open. The one-qubit separation uses increasing precision.
+
+At smaller physical width $`q`$, a typical target at fixed error requires $`\Omega(N/q)`$ T gates and hence $`\Omega(N/q^2)`$ T layers. We match that depth up to an additive $`2^{O(\sqrt{\log\log(n+4)})}`$ term. For example, at width $`\sqrt N/(\log n)^{1/4}`$ the optimal worst-case T-depth is $`\Theta(\sqrt{\log n})`$.
 
 ## 1.2. How the construction works
+
+**Control precision without repeating scalar lookups.** [Section 10](10-precision.md) bounds the number of rotation tables by a constant independent of precision. Each entry becomes a word of $`O(k)`$ elementary letters. Reading the table one letter at a time at large width would cost $`O(k\sqrt N)`$ T gates. Instead we [read many bits together](12-word-lookup.md) and realize each selected word exactly on a subspace where eight temporary qubits are zero. [Conjugating a controlled X](11-rotations.md#117-exact-amplification-and-return-of-the-key) confines the operation to that subspace. Translating it through all 256 values removes the need to initialize the eight wires.
+
+The earlier fixed-error construction gives a separate concrete route with an executable preprocessing example. Both routes use the same exact Boolean operations.
 
 **Use the output twice.** First prepare a real vector whose entries are the norms of the target's complex blocks. Ten output wires index an equal-weight average of sign-modulated Walsh columns. A single amplification step moves this average close to the desired real vector with those ten wires close to zero. The same wires then hold the complex amplitudes within each block. We bound the error on the entire vector throughout. This reduces state preparation at fixed accuracy to a constant number of coherent Boolean lookups.
 
@@ -26,6 +40,6 @@ The number of available wires changes the answer at smaller widths. Write $`N=2^
 
 **Generate the circuit from the amplitudes.** A deterministic choice of Walsh signs and a fixed set of single-qubit words turn the input amplitudes into explicit truth tables. [Theorem 4](02-results.md#25-deterministic-classical-preprocessing) bounds the entire classical computation, including the clock choices and the native schedule, by $`N\,\mathrm{poly}(\log N)`$ bit operations on an explicit amplitude table.
 
-The following sections start with the state theorem and then establish the lookup it uses. Readers interested primarily in exact reversible operations can begin with [Theorem 2](02-results.md) and continue to [Section 4](04-lookup.md).
+[Section 2](02-results.md) collects the statements. Sections 3–9 develop the fixed-error case and the common lookup machinery. Sections 10–15 give the precision bounds, separation and coherent loading corollary. Readers interested primarily in exact reversible operations can begin with [Theorem 2](02-results.md) and continue to [Section 4](04-lookup.md).
 
 [Next · Computational model and main results](02-results.md)

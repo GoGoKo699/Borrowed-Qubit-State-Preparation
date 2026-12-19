@@ -127,3 +127,22 @@ class WidthCountingTests(unittest.TestCase):
                 observable = dense_word(generators, indices(mask))
                 expected = np.vdot(native[:, 0], observable @ native[:, 0])
                 self.assertAlmostEqual(actual, expected, places=12)
+
+    def test_address_characters_of_kernel_products(self):
+        # Two address wires, one zero payload, one unused borrowed wire.
+        paulis = [np.kron(np.kron(p, q), np.kron(t, I)) for p, q, t in
+                  ((X, I, Z), (Y, I, Z), (Z, X, X), (I, Y, X), (Z, Z, I))]
+        crosses, basis = compress(paulis)
+        records = []
+        for mask, phase in basis:
+            diag = dense_word(paulis, indices(mask)).diagonal()
+            z = sum(1 << j for j in range(2) if diag[4 << j] == -phase)
+            records.append((mask, phase, z))
+        self.assertGreater(len({z for _, _, z in records}), 1)
+        for address in range(4):
+            signed = [(mask, phase * (-1)**((z & address).bit_count()))
+                      for mask, phase, z in records]
+            moment = decoder(crosses, signed)
+            for word in product(range(len(paulis)), repeat=4):
+                expected = dense_word(paulis, word)[4*address, 4*address]
+                self.assertEqual(moment(word), expected)

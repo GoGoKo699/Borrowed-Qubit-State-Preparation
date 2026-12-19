@@ -36,7 +36,7 @@ class ManuscriptTests(unittest.TestCase):
 
     def test_reading_order(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertEqual(len(CHAPTERS), 9)
+        self.assertEqual(len(CHAPTERS), 15)
         for number, chapter in enumerate(CHAPTERS, start=1):
             with self.subTest(page=chapter.name):
                 body = chapter.read_text(encoding="utf-8")

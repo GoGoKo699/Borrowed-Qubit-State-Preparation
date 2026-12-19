@@ -1,5 +1,7 @@
 # 2. Computational model and main results
 
+[Precision and workspace · Theorem 5](#26-precision-and-workspace) · [Depth separation · Theorem 6](#27-the-cost-of-initialization)
+
 ## 2.1. The circuit model
 
 Write $`N=2^n`$ for $`n\ge 1`$. All logarithms are base two unless explicitly indicated. We use measurement-free circuits over H, S, CNOT, T and T-dagger, with all-to-all connectivity. Count T and T-dagger together as $`T`$, and count the elementary Clifford gates as $`G`$. For example, $`Z=S^2`$ and $`X=HZH`$ cost a constant number of gates. A native T layer consists of T or T-dagger gates on **distinct physical qubits**. Write $`D_T`$ for the number of sequential such layers. Clifford circuits of arbitrary depth may separate them. Their gates count in $`G`$.
@@ -162,5 +164,135 @@ is needed.
 deterministic Walsh recursion and a fixed set of one-qubit rotations.
 [Section 8.10](08-counts.md#810-generating-the-native-gate-list)
 accounts for compiling them at each width.
+
+## 2.6. Precision and workspace
+
+We now allow the error to decrease with the size of the problem or even at a
+fixed number of outputs. Write $`S=G+T`$ for total elementary gates. For
+integers $`k\ge6`$, $`B\ge0`$ put
+
+```math
+\begin{aligned}
+\epsilon&=2^{-k},\qquad A=Nk,\\
+q&=n+B,\qquad W_k=\min\{q,\sqrt A\}.
+\end{aligned}
+```
+
+**Theorem 5 (simultaneous counts).** Every complex unit vector $`\psi`$ on
+$`n\ge1`$ qubits admits a measurement-free Clifford+T circuit on the outputs
+and at most $`B`$ borrowed wires such that
+
+```math
+\begin{aligned}
+V&=U\otimes I_b,\qquad b\le B,\\
+\|U|0^n\rangle-\psi\|_2&<\epsilon .
+\end{aligned}
+```
+
+The same circuit satisfies
+
+```math
+\begin{aligned}
+T&=O(k+A/W_k),\\
+S&=O(k+A/\log_2(W_k+2)),\\
+D_T&=O(k+d(n)+A/q^2).
+\end{aligned}
+```
+
+A Haar-random target satisfies the following converse bounds simultaneously
+over **all** budgets with probability at least $`1-2^{-\Omega(A)}`$. Of the
+$`B`$ auxiliary wires, allow $`a`$ to start at zero and be discarded, and
+require the remaining wires to be returned exactly. It suffices to require
+return on the preparation input, with the same joint state of outputs and
+initialized helpers for every borrowed input. Allow trace distance at most
+$`\epsilon`$ on the output alone. Every successful circuit then obeys
+
+```math
+\begin{aligned}
+T&=\Omega(k+A/W_k),\\
+S&=\Omega(k+A/\log_2(W_k+2)),\\
+D_T&=\Omega\!\left(1+A/q^2+
+  \frac{k}{\sqrt{(n+a)q}}\right),\\
+TD_T&=\Omega(k^2/(n+a)).
+\end{aligned}
+```
+
+This includes $`a=B`$ for both count bounds. All constants are absolute. A
+circuit with initialized helpers may also run the borrowed construction and
+return those helpers exactly. Thus the **optimal worst-case orders** of both
+counts agree for the two models. A particular target can require far fewer
+gates.
+
+For $`B=0`$ this gives matching worst-case T-depth $`\Theta(Nk/n^2)`$. For
+$`q=\Theta(\sqrt{Nk})`$ and $`k\le N`$ it gives optimal worst-case T-count
+$`\Theta(\sqrt{Nk})`$. At this width the depth upper bound is $`o(\log n)`$
+whenever $`k=o(\log n)`$. The lower bounds leave the fixed-error depth
+question open.
+
+**Deterministic compilation.** Supply $`N`$ signed complex dyadic samples with
+$`m=n+k+12`$ fractional bits, accurate to $`2^{-m}`$ in each real and
+imaginary component. Use the budget cap of
+[§12.5](12-word-lookup.md#125-finite-inputs-and-the-gate-list). In the bit
+model of Theorem 4 a deterministic algorithm produces the borrowed circuit and
+schedule in $`N\,2^{O(k)}\mathrm{poly}(n+k)`$ bit operations. For each fixed
+$`c>0`$ and $`k\le cn`$, a shared synthesis table gives
+$`N\,\mathrm{poly}_c(n)`$ time, with resource constants allowed to depend on
+$`c`$ in this variant.
+
+[Section 10](10-precision.md) bounds the number of rotation tables
+independently of precision. [Section 11](11-rotations.md) implements the
+chosen words with exact auxiliary return. [Section 12](12-word-lookup.md)
+counts and generates the gates. [Section 13](13-lower-bounds.md) proves the
+converse. [Section 15](15-loading.md) extends these bounds to a quantum
+address selecting a table of states.
+
+## 2.7. The cost of initialization
+
+**Theorem 6 (depth separation).** For every precision use the same one-qubit target
+
+```math
+|\psi_*\rangle=\sqrt{2/3}|0\rangle+\sqrt{1/3}|1\rangle.
+```
+
+Start the output and $`a`$ additional wires at zero. Let the $`b`$ borrowed
+wires be half of a normalized maximally entangled pair with an inaccessible
+reference, with joint projector $`\Phi_d`$ for $`d=2^b`$. Discard the $`a`$
+additional wires after the circuit. Suppose the remaining state $`\rho`$ on
+output, borrowed wires and reference satisfies just
+
+```math
+\tfrac12\|\rho-|\psi_*\rangle\langle\psi_*|
+\otimes\Phi_d\|_1\le 2^{-k}.
+```
+
+For every $`k\ge6`$, independently of $`b`$,
+
+```math
+\begin{aligned}
+T&\ge k-\log_2 24,\\
+TD_T&\ge\frac{(k-\log_2 24)^2}{(1+a)\ln 4}.
+\end{aligned}
+```
+
+This single **approximate joint-return test** is weaker than exact return. It
+includes the correlations with the reference. The
+[determinant proof](13-lower-bounds.md#134-approximate-return-for-a-fixed-witness)
+needs no promise on other inputs. The Haar bounds in Theorem 5 retain their
+exact-return hypothesis for borrowed wires.
+
+Give each model $`\lceil Ck\rceil`$ auxiliary wires with $`C`$ sufficiently
+large and impose $`T,S=O(k)`$. The two models have the same optimal count
+orders $`\Theta(k)`$. With only borrowed wires the optimal T-depth is
+$`\Theta(k)`$, even for the relaxed test. With initialized wires
+[Section 14](14-initialization.md) gives $`O(\log(k+2))`$ by elementary
+comparison trees and $`O(\sqrt{\log(k+2)})`$ via
+[exact depth reduction](../REFERENCES.md#fs). Both clean circuits return all
+helpers to zero exactly. The linear borrowed lower bound uses the T-count
+constraint.
+
+For general $`n`$ and at least $`C(\sqrt{Nk}+k+n)`$ initialized helpers, the
+faster construction attains the count orders of Theorem 5 at
+$`O(\sqrt{\log(k+2)})`$ T-depth. This is an upper bound on clean T-depth. We
+make no matching optimality claim for it.
 
 [Next · State preparation without initialized ancillas](03-state-preparation.md)

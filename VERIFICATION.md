@@ -78,11 +78,19 @@ asymptotic quantum gate and depth bounds.
 | [§§8.5–8.6. Workspace budgets](tests/test_workspace_tradeoff.py) | Two traversal passes on every selector input through seven levels, a one-pass counterexample, controlled blocks and their inverses, four-corner lookup and rounding bank sizes |
 | [§§8.7–8.8. Output wires alone](tests/test_output_only.py) | One-spare-bit conjunctions through twelve controls, one-helper lookup, exact signs on arbitrary reserved outputs, both choices of suffix target and the two-stage error bound |
 | [§8.9. Counting](tests/test_width_counting.py) | Reconstruction of signed Pauli products from commutation and kernel data, including imaginary phases, compared with dense matrices and small Clifford+T circuits |
+| [§10. Two filters](tests/test_precision_filters.py) | Extreme dyadics, two rounds of clipping by frequency classes, and 72 small state evolutions through all 32 amplification steps and the four-output suffix |
+| [§§11–12. Words and lookup](tests/test_precision_words.py) | Exact center counterexample, geometric source, a long algebraic word under both embeddings, translated key sectors and two-bit lookup on arbitrary old values |
+| [§13. Minor bound](tests/test_precision_bounds.py) | Multiplicities in the extreme tail of a parallel layer and integer norms of lattice points near one third |
+| [§13. Joint return](tests/test_joint_return.py) | Pauli transfer sums against normalized entangled inputs, nonscalar determinants in both embeddings, a discarded helper, and a Bell pair whose marginals miss a phase change |
+| [§14. Initialized rotation](tests/test_precision_words.py) | Both threshold endpoints and amplification with 32 lanes and 2,048 comparison labels |
+| §15. Coherent loading | [Literal row phases](tests/test_precision_filters.py) for a superposed address entangled with a reference and [address characters](tests/test_width_counting.py) of compressed Pauli products |
 | [Manuscript navigation](tests/test_documents.py) | Internal links and heading anchors, chapter order and Markdown math delimiters |
 
 ## Where the checks stop
 
 Exact integer, rational and permutation checks are supplemented with small floating-point complex matrices. Some tests substitute an operation's proved action. For instance the state tests use exact XORs, and the lookup tests use indicator shifts. The larger shifted-routing cases track selected payloads. Small instances check the full permutation. The workspace tests use completed bilinear operations and low-address lookups. The two-output error check models approximate vectors, and the Pauli tests verify finite reconstructions. Neither test supplies an asymptotic lower bound.
+
+The executable generator above targets **fixed error**. For variable precision, the tests exercise the filter rotations, dyadic coefficients and subspace identities directly. The translated-key check uses a reduced representation of the anticommutator, and the initialized check uses the resulting sign table. The joint-return tests compare the transfer formula and joint state for 36 isometries, including perturbed cases. The determinant examples use actual Clifford+T matrices. They are floating-point consistency checks. They do not implement the full variable-precision gate generator or the external fanout compilation.
 
 The suite tests finite instances. It cannot establish the asymptotic running time, count and depth bounds or certify priority. The [proof](paper/02-results.md) supplies the reasoning that connects the component identities to one circuit.
 

@@ -1,4 +1,4 @@
-# 9. Discussion
+# 9. Discussion at fixed accuracy
 
 The state preparation bound depends on two features of the model. Clifford gates can be sequential between T layers, and the output register has a known initial state. Only the output needs that initialization. The following comparisons separate the roles of these assumptions.
 
@@ -36,6 +36,8 @@ In a general Clifford+T circuit, Hadamards between phase layers can create super
 
 At width $`\Theta(\sqrt N)`$, can one achieve constant T-depth with *only borrowed* auxiliary qubits and both optimal counts? More generally, can one remove the additive $`d(n)`$ in Theorem 3? The lower bound from the number of available T sites already matches the construction when $`N/W^2=\Omega(d(n))`$. It leaves a gap close to square-root width. Even an answer for exact scalar lookup would be informative. A positive answer there would transfer to state preparation through Section 3. A lower bound for that particular lookup would still leave other ways to prepare a state.
 
-[Theorem 4](02-results.md#25-deterministic-classical-preprocessing) bounds compilation time in terms of the explicit input table. That table already has $`2^n`$ entries. The clock searches have large constants, the Clifford networks may be deep and the fastest construction uses exponentially many borrowed qubits. An implementation for a particular device would also need to account for connectivity and the cost of Clifford layers. The state theorem prescribes a single vector at fixed error. It places no approximation requirement on the remaining columns of the output unitary.
+[Theorem 4](02-results.md#25-deterministic-classical-preprocessing) bounds compilation time in terms of the explicit input table. That table already has $`2^n`$ entries. The clock searches have large constants, the Clifford networks may be deep and the fastest construction uses exponentially many borrowed qubits. An implementation for a particular device would also need to account for connectivity and the cost of Clifford layers. Theorem 1 prescribes a single vector at fixed error. It places no approximation requirement on the remaining columns of the output unitary.
 
-[References](../REFERENCES.md) · [Manuscript contents](../README.md)
+The next sections let the requested precision grow. The [one-qubit separation](14-initialization.md) concerns that regime. It coexists with the fixed-error question above.
+
+[Next · State preparation at arbitrary precision](10-precision.md)

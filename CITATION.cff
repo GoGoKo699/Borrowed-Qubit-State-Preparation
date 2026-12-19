@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Cite this repository when using the manuscript or its verification code."
-title: "Sublogarithmic T-Depth for Quantum State Preparation with Borrowed Workspace"
+title: "The Cost of Initialization in Quantum State Preparation"
 type: software
 authors:
   - family-names: Lin

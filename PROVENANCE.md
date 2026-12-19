@@ -6,7 +6,7 @@ This manuscript develops the state preparation result from [Hopf Frame Compilati
 
 The [earlier statement](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/manuscript/PUBLICATION_SCOPE.md) prepares a state through a prescribed frame with one initialized ancilla and a joint error guarantee. [Theorem 1](paper/02-results.md#22-the-state-preparation-theorem) prescribes only the output vector. Its proof uses ten output qubits twice, keeps the residual amplitude in the output space and makes every auxiliary operation return its borrowed inputs exactly. This argument does not give a zero-ancilla theorem for an entire prescribed frame.
 
-The state reduction uses only single-bit lookup. For this case a rectangular CNOT construction suffices to prove the total gate count. The general word-query tradeoffs, Clifford synthesis for arbitrary layers, frame constructions and research history remain in the source project.
+The fixed-error state reduction uses only single-bit lookup. For this case a rectangular CNOT construction suffices to prove the total gate count. The broader frame constructions and research history remain in the source project.
 
 ## The workspace theorem
 
@@ -15,6 +15,15 @@ The state reduction uses only single-bit lookup. For this case a rectangular CNO
 ## Classical preprocessing
 
 [Theorem 4](paper/02-results.md#25-deterministic-classical-preprocessing) replaces the earlier terminating search with a bit-complexity bound. The paper now gives a deterministic Walsh sign construction, explicit controlled rotations and a cost analysis of the clock choices and circuit generation. The [reference code](VERIFICATION.md#generating-a-circuit) implements the target-dependent steps and a simple expansion of exact lookup for testing.
+
+## Precision and initialization
+
+[Theorems 5 and 6](paper/02-results.md#26-precision-and-workspace) extend the [fixed-error paper](https://github.com/GoGoKo699/Borrowed-Qubit-State-Preparation/tree/6f8c1fa1a7571c06dcc29ab93dbf421d051876a5). The first four theorems and their verification code remain available. The new construction uses two amplitude filters at variable precision and compiles a table of actual algebraic words. The proofs include the following earlier ingredients.
+
+* [Section 11](paper/11-rotations.md) uses the [geometric Majorana source](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/docs/OPERATOR_SOURCE_COMPILER.md) for dyadic scalars on unknown wires. The paired centers bound both field embeddings before exact amplification and removal of the eight-bit key.
+* [Section 12](paper/12-word-lookup.md) specializes the [parallel bilinear word query](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/research/depth/PARALLEL_BILINEAR_WORD_QUERY.md) to stacked binary matrices and combines it with the indicator and rectangular shear of this paper.
+* The [earlier frame argument](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/research/depth/PRECISION_COUNT_DEPTH_TRADEOFF.md) already contains the one-third witness, the layer estimate and a determinant modulo three. [Section 13](paper/13-lower-bounds.md) handles a prescribed state column and discarded initialized helpers. For the fixed state, the joint error on a single maximally entangled input bounds the full matrix of borrowed correlations without exact return.
+* [Section 14](paper/14-initialization.md) builds on [exact clean rotations](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/research/depth/EXACT_RETURN_LINEAR_CLEAN_ROTATIONS.md) and the [clean-space tradeoff](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/research/depth/CLEAN_SPACE_PRECISION_DEPTH.md). The elementary tree comparison and the faster proof using [exact depth reduction](REFERENCES.md#fs) are given separately.
 
 ## Correspondence
 
