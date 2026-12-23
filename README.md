@@ -8,7 +8,7 @@ How much does it cost to prepare a quantum state if every spare qubit already ho
 
 [Read the paper](paper/01-introduction.md) · [Count theorem](paper/02-results.md#26-precision-and-workspace) · [Depth separation](paper/02-results.md#27-the-cost-of-initialization) · [Verification](VERIFICATION.md) · [References](REFERENCES.md)
 
-The output qubits start at zero. Only the prepared vector is prescribed, so the circuit can choose the remaining columns. For a prescribed operator, including all the marker columns used in gradient readout, see [Hopf Frame Compilation](https://github.com/GoGoKo699/Hopf-Frame-Compilation). The two constructions share [exact lookup with signed clocks](REFERENCES.md#hopf-frame-compilation).
+The output qubits start at zero. Only the prepared vector is prescribed, so the circuit can choose the remaining columns. Every borrowed qubit returns **exactly**, even when entangled with a reference. [Hopf Frame Compilation](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/9fb3ae1c823209bbd30a1503298771cd3b260585/docs/JOINT_RETURN_FRAMES.md) prescribes every column and achieves sublogarithmic T-depth at fixed accuracy with zero initialized helpers when the joint error may include borrowed return.
 
 ## A single qubit exhibits the separation
 

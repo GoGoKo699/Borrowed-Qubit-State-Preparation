@@ -16,7 +16,7 @@ Why does the initial state of the wires matter? The desired Z expectation is $`1
 
 The same test works for a typical target. Instead of fixing the expectation to one third, we ask how many values could occur at low depth and T-count. A [shifted resultant](13-lower-bounds.md#135-approximate-return-for-typical-targets) forces an eigenvalue close to the target expectation to repeat many times. Its minimal polynomial then has degree at most four and small coefficients. Applying this to the Z observables leaves too few possible probability distributions to approximate most states.
 
-The distinction between a state and a complete operator matters here. [Hopf Frame Compilation](../REFERENCES.md#hopf-frame-compilation) prescribes every column. Its sublogarithmic-depth construction prepares a state by restricting the input to zero, with one initialized helper and a joint error on the state and work. Here we use the initial zeros of the outputs twice. This freedom lets us eliminate initialized helpers and return every borrowed qubit exactly. The [signed-clock lookup](../PROVENANCE.md#correspondence) is common to both proofs.
+At fixed accuracy and square-root borrowed width, [Hopf Frame Compilation](../REFERENCES.md#hopf-frame-compilation) also achieves sublogarithmic T-depth without initialized helpers. Its later frame construction prescribes every column and includes borrowed return in the operator error. Here only the state column is prescribed. We use the initial zeros of the outputs twice and return the borrowed register exactly on every input. Both proofs use [signed-clock lookup](../PROVENANCE.md#correspondence).
 
 ## 1.1. The resource question
 
