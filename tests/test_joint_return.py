@@ -127,6 +127,32 @@ class JointReturnTests(unittest.TestCase):
                     # Dropping the transpose flips the reference Y sign.
                     np.testing.assert_allclose(residual, 0, atol=1e-13)
 
+    def test_paired_probe_distribution(self):
+        # Section 9.5. Two commuting lifts XX.Y and ZZ.Y. The input
+        # transpose is essential when exactly one borrowed Y is selected.
+        identity = np.eye(4)
+        xx, zz = np.kron(X, X), np.kron(Z, Z)
+        probes = [identity, xx, zz, xx @ zz]
+        inputs = [identity, np.kron(Z, I), np.kron(I, Z), zz]
+        signs = np.array([[(-1)**((a & y).bit_count()) for a in range(4)]
+                          for y in range(4)])
+        u = np.kron(T @ H, H @ T) @ CX @ np.kron(H, T @ H)
+        v = np.kron(u, I)
+        choi = v.ravel() / np.sqrt(8)
+        entries = np.empty((4, 4), complex)
+        for a, p in enumerate(probes):
+            borrowed = Y if a in (1, 2) else I
+            for j, q in enumerate(inputs):
+                operator = np.kron(np.kron(p, borrowed), np.kron(q, borrowed).T)
+                entries[a, j] = np.vdot(choi, operator @ choi)
+                expected = np.trace(p @ u @ q @ u.conj().T) / 4
+                self.assertAlmostEqual(entries[a, j], expected, places=13)
+        probabilities = signs @ entries.sum(axis=1) / 4
+        state = u[:, 0]
+        for y, row in enumerate(signs):
+            projector = sum(s*p for s, p in zip(row, probes)) / 4
+            self.assertAlmostEqual(probabilities[y], np.vdot(state, projector @ state))
+
     def test_joint_test_detects_unchanged_marginals(self):
         reference = np.eye(2).ravel() / np.sqrt(2)
         wrong = Z.ravel() / np.sqrt(2)

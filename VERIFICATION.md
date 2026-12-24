@@ -84,14 +84,32 @@ asymptotic quantum gate and depth bounds.
 | [§§8.5–8.6. Workspace budgets](tests/test_workspace_tradeoff.py) | Two traversal passes on every selector input through seven levels, a one-pass counterexample, controlled blocks and their inverses, four-corner lookup and rounding bank sizes |
 | [§§8.7–8.8. Output wires alone](tests/test_output_only.py) | One-spare-bit conjunctions through twelve controls, one-helper lookup, exact signs on arbitrary reserved outputs, both choices of suffix target and the two-stage error bound |
 | [§8.9. Counting](tests/test_width_counting.py) | Reconstruction of signed Pauli products from commutation and kernel data, including imaginary phases, compared with dense matrices and small Clifford+T circuits |
+| [§9.5. Paired probes](tests/test_joint_return.py) | Recover a two-qubit measurement distribution from normalized Choi correlations with matching borrowed Y factors |
 | [§10. Two filters](tests/test_precision_filters.py) | Extreme dyadics, two rounds of clipping by frequency classes, and 72 small state evolutions through all 32 amplification steps and the four-output suffix |
 | [§§11–12. Words and lookup](tests/test_precision_words.py) | Exact center counterexample, geometric source, a long algebraic word under both embeddings, translated key sectors and two-bit lookup on arbitrary old values |
 | [§13. Minor bound](tests/test_precision_bounds.py) | Multiplicities in the extreme tail of a parallel layer and integer norms of lattice points near one third |
 | [§13. Joint return](tests/test_joint_return.py) | Pauli transfer sums against normalized entangled inputs, nonscalar determinants in both embeddings, a discarded helper, and a Bell pair whose marginals miss a phase change |
 | [§13.5. Repeated roots](tests/test_joint_return.py) | Shifted Sylvester determinant from the discarded-helper circuit. Exact integer evaluations at 65 points check the degree-64 identity, including its order-20 zero and first nonzero coefficient. |
+| [§13.6. Minor allowances](tests/test_precision_bounds.py) | Exact exponent tails at selected widths through 512 outputs and the two-reflection denominator bound |
 | [§14. Initialized rotation](tests/test_precision_words.py) | Both threshold endpoints and amplification with 32 lanes and 2,048 comparison labels |
 | §15. Coherent loading | [Literal row phases](tests/test_precision_filters.py) for a superposed address entangled with a reference and [address characters](tests/test_width_counting.py) of compressed Pauli products on a mixed borrowed wire |
+| [§16. CCZ and clean conversion](tests/test_fixed_depth.py) | CCZ Pauli biases, 9,360 overlap ranks, the four mask layers and 32,906 parity subsets in up to four variables |
+| [§§16.3–16.4. Three layers](tests/test_fixed_depth.py) | Exact search over all signed two-qubit layer triples, plus a three-qubit example where the middle axes swap |
+| [§17. Gate budgets](tests/test_gate_budgets.py) | 65,536 third differences, bias inequalities, cut ranks, reindexed Bell overlaps against direct evolution, and the seven- and eight-gate CCZ schedules |
 | [Manuscript navigation](tests/test_documents.py) | Internal links and heading anchors, chapter order and Markdown math delimiters |
+
+## Fixed-accuracy depth checks
+
+Run the two proof chapters separately with
+
+```bash
+python -m unittest discover -s tests -p 'test_fixed_depth.py' -v
+python -m unittest discover -s tests -p 'test_gate_budgets.py' -v
+```
+
+After the Cliffords are moved to the output, there are 211 signed layers on two qubits, including the empty layer. Of the $`211^3`$ triples, 50,599 map both borrowed generators to Paulis and hence admit a final Clifford restoring that qubit. None permutes the middle axes nontrivially. The separate three-qubit circuit exercises that possibility.
+
+The path test generates 960 circuits on three data qubits with one or two borrowed wires. It compares the reindexed sum with direct evolution whenever all required endpoints are reachable. This includes multiple paths per endpoint and cuts where the borrowed rank drops. Both calculations use exact integer coefficients in the eighth-root basis. Reachability alone gives no guarantee of accuracy.
 
 ## Where the checks stop
 

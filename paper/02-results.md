@@ -1,6 +1,6 @@
 # 2. Computational model and main results
 
-[Precision and workspace · Theorem 5](#26-precision-and-workspace) · [Depth separation · Theorem 6](#27-the-cost-of-initialization)
+[Precision and workspace · Theorem 5](#26-precision-and-workspace) · [Growing precision · Theorem 6](#27-the-cost-of-initialization) · [Fixed accuracy · Theorems 7–9](#28-initialization-at-fixed-accuracy)
 
 ## 2.1. The circuit model
 
@@ -246,8 +246,7 @@ far fewer gates.
 For $`B=0`$ this gives matching worst-case T-depth $`\Theta(Nk/n^2)`$. For
 $`q=\Theta(\sqrt{Nk})`$ and $`k\le N`$ it gives optimal worst-case T-count
 $`\Theta(\sqrt{Nk})`$. At this width the depth upper bound is $`o(\log n)`$
-whenever $`k=o(\log n)`$. The lower bounds leave the fixed-error depth
-question open.
+whenever $`k=o(\log n)`$. The [constant-depth question](09-discussion.md#94-what-remains-open) for all targets at fixed error and square-root width remains open.
 
 **Deterministic compilation.** Supply $`N`$ signed complex dyadic samples with
 $`m=n+k+12`$ fractional bits, accurate to $`2^{-m}`$ in each real and
@@ -308,5 +307,99 @@ For general $`n`$ and at least $`C(\sqrt{Nk}+k+n)`$ initialized helpers, the
 faster construction attains the count orders of Theorem 5 at
 $`O(\sqrt{\log(k+2)})`$ T-depth. This is an upper bound on clean T-depth. We
 make no matching optimality claim for it.
+
+## 2.8. Initialization at fixed accuracy
+
+Fix the error at $`1/64`$ and vary the number of output qubits. The next
+three results use the native layers of §2.1. Every upper bound here
+prepares the target exactly and restores the helpers. The lower bounds
+allow output trace distance $`1/64`$, hence also the vector error of
+Theorem 1. We specify the return test separately in each case.
+
+**Theorem 7 (one clean qubit per CCZ state).** Let
+$`|C\rangle=\mathrm{CCZ}|+\rangle^{\otimes3}`$ and $`m\ge1`$.
+For $`|C\rangle^{\otimes m}`$ with $`a`$ initialized helpers and any number
+of borrowed wires, the minimum T-depth is
+
+```math
+D_T^{\min}=
+\begin{cases}
+1 & a\ge m,\\
+2 & a\lt m .
+\end{cases}
+```
+
+One layer requires at least $`4m`$ T gates. Both constructions use $`4m`$
+T gates and linear total size. The lower bounds survive even if the borrowed
+input is maximally mixed and **all** helpers are discarded.
+[Proof in §16.1](16-fixed-depth.md#161-one-initialized-qubit-per-ccz-state).
+
+For the next two results choose the coefficients independently and
+uniformly in $`\mathbb F_2`$ and set
+
+```math
+\begin{aligned}
+f(x)&=\bigoplus_{i\lt j\lt l} c_{ijl}x_ix_jx_l,\\
+|f\rangle&=2^{-n/2}\sum_x(-1)^{f(x)}|x\rangle .
+\end{aligned}
+```
+
+**Theorem 8 (one layer versus four).** Except for a fraction at most
+$`2^{-\binom n3+O(n^2)}`$ of these cubics, the minimum T-depth is one with
+initialized helpers and four with borrowed helpers alone. The borrowed
+lower bound assumes **operator return** $`V=U\otimes I_b`$ on all inputs
+and places no restriction on width or gate counts. Both depths are attained
+with $`O(n^2)`$ helpers and T gates and $`O(n^3/\log n)`$ elementary gates.
+The total gate order is optimal for typical cubics.
+
+The factor four is sharp across exact single-layer clean preparations.
+If a layer with $`t`$ phase gates, surrounded by Cliffords, prepares
+$`|\psi\rangle|0^a\rangle`$ exactly, at most four layers, $`4t`$ borrowed
+wires and $`15t`$ phase gates suffice for $`|\psi\rangle`$ with operator
+return. See [Section 16](16-fixed-depth.md).
+
+**Theorem 9 (depth under shared gate budgets).** Write $`h`$ for the
+number of Hadamards and $`t`$ for the T-count of the scheduled circuit.
+Let $`\tau=\tau(f)`$ be the minimum number of
+[signed linear parities](16-fixed-depth.md#162-parity-lists-for-cubic-phases)
+representing $`4f`$ modulo eight up to a diagonal Clifford. In both models
+the smallest achievable $`h`$ is $`n`$, and at that minimum the smallest
+$`t`$ is $`\tau`$. Initialized helpers must return to zero exactly.
+The borrowed lower bounds need only the [joint test](#26-precision-and-workspace)
+with $`a=0`$ and $`k=6`$.
+
+Give both models the same nonnegative integer allowances
+
+```math
+h\le n+K,\qquad t\le\tau+s .
+```
+
+For $`K=o(n)`$ and $`s=o(n^2)`$, with probability $`1-2^{-\Omega(n^3)}`$,
+$`\tau=\Theta(n^2)`$ and the respective minimum depths satisfy
+
+```math
+\begin{aligned}
+D_{\rm clean}&=1,\\
+D_{\rm borrowed}&=\Omega\!\left(\frac{n^2}{n(K+1)+s}\right),\\
+D_{\rm borrowed}&=O(n).
+\end{aligned}
+```
+
+In particular $`K=O(1)`$ and $`s=O(n)`$ give **one versus linear depth**.
+A common auxiliary budget of $`\tau`$ suffices. The borrowed lower bound
+allows unlimited width.
+
+At $`h=n`$, every borrowed implementation with $`D_T\gt1`$ obeys
+
+```math
+t\ge\left\lceil\frac{D_T(\tau-n)}{D_T-1}\right\rceil .
+```
+
+At depth one, $`\tau\le n`$ is necessary. For $`\tau\ge n`$ and
+$`t\le\tau+s`$, the depth is at least $`\lceil(\tau+s)/(n+s)\rceil`$.
+[Section 17](17-gate-budgets.md) proves the bounds and gives a three-qubit
+example attaining the two-layer price. Four layers at $`h=n`$ require
+at least $`4(\tau-n)/3`$ T gates, a ratio of at least $`4/3-O(1/n)`$ to
+$`\tau`$ for typical cubics. Whether this leading constant is attainable remains open.
 
 [Next · State preparation without initialized ancillas](03-state-preparation.md)

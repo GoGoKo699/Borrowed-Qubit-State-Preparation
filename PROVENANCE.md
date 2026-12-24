@@ -27,6 +27,15 @@ The fixed-error state reduction uses only single-bit lookup. For this case a rec
 * The [earlier frame argument](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/research/depth/PRECISION_COUNT_DEPTH_TRADEOFF.md) already contains the one-third witness, the layer estimate and a determinant modulo three. [Section 13](paper/13-lower-bounds.md) handles a prescribed state column and discarded initialized helpers. The same joint test bounds the borrowed correlation matrix for both the fixed witness and typical targets. For the latter, [§13.5](paper/13-lower-bounds.md#135-approximate-return-for-typical-targets) uses a shifted resultant in place of the [earlier exact-return lattice argument](https://github.com/GoGoKo699/Borrowed-Qubit-State-Preparation/blob/2ce466285f4e5f46c69b4c006c77a3fa5997fba4/paper/13-lower-bounds.md#135-exact-return-and-a-column-of-the-density-matrix).
 * [Section 14](paper/14-initialization.md) builds on [exact clean rotations](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/research/depth/EXACT_RETURN_LINEAR_CLEAN_ROTATIONS.md) and the [clean-space tradeoff](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/research/depth/CLEAN_SPACE_PRECISION_DEPTH.md). The elementary tree comparison and the faster proof using [exact depth reduction](REFERENCES.md#fs) are given separately.
 
+## Initialization at fixed accuracy
+
+[Theorems 7–9](paper/02-results.md#28-initialization-at-fixed-accuracy) hold the error fixed while the target grows. The CCZ and cubic phase arguments combine [parallel parity phases](REFERENCES.md#circuit-ingredients) and [phase-polynomial methods](REFERENCES.md#phase-polynomials-and-scheduling) with two different restrictions on borrowed circuits.
+
+* [Section 16](paper/16-fixed-depth.md) compresses three layers under full operator return, then uses the Pauli relations of §13.1. The four-layer simulation assumes exact clean preparation and exact zero return.
+* [Section 17](paper/17-gate-budgets.md) bounds the number of independent borrowed inputs entering phase gates by reindexing the joint overlap. [Lampert's bound](REFERENCES.md#lampert) controls the effect of extra Hadamards.
+
+A separate [application to Haar-typical targets](paper/09-discussion.md#95-a-conditional-lower-bound-for-typical-states) uses the [signed-law theorem](REFERENCES.md#signed-correlations) from a later frame revision as an external premise. The fixed-accuracy separations are independent of this application.
+
 ## Correspondence
 
 | Here | Earlier material |

@@ -4,15 +4,29 @@
 
 How much does it cost to prepare a quantum state if every spare qubit already holds information?
 
-**Borrowed qubits match initialized qubits in optimal worst-case T-count and total gate count at every workspace budget and precision considered here. Initialization can still reduce T-depth by an unbounded factor at those counts.**
+**Borrowed qubits match initialized qubits in optimal worst-case T-count and total gate count up to constant factors. Initialization can still reduce T-depth by an unbounded factor at those counts as precision grows.**
 
-[Read the paper](paper/01-introduction.md) · [Count theorem](paper/02-results.md#26-precision-and-workspace) · [Depth separation](paper/02-results.md#27-the-cost-of-initialization) · [Verification](VERIFICATION.md) · [References](REFERENCES.md)
+[Read the paper](paper/01-introduction.md) · [Count theorem](paper/02-results.md#26-precision-and-workspace) · [Fixed accuracy](paper/02-results.md#28-initialization-at-fixed-accuracy) · [Growing precision](paper/02-results.md#27-the-cost-of-initialization) · [Verification](VERIFICATION.md) · [References](REFERENCES.md)
 
-The output qubits start at zero. Only the prepared vector is prescribed, so the circuit can choose the remaining columns. Every borrowed qubit returns **exactly**, even when entangled with a reference. [Hopf Frame Compilation](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/9fb3ae1c823209bbd30a1503298771cd3b260585/docs/JOINT_RETURN_FRAMES.md) prescribes every column and achieves sublogarithmic T-depth at fixed accuracy with zero initialized helpers when the joint error may include borrowed return.
+The output qubits start at zero. Only the prepared vector is prescribed, so the circuit can choose the remaining columns. Every borrowed qubit returns **exactly**, even when entangled with a reference.
+
+## What does initialization buy at fixed accuracy?
+
+At error $`1/64`$, the same target can cost **one T layer with initialized workspace and exactly four with borrowed workspace**, even if arbitrarily many borrowed qubits are available. At the same error, requiring both circuits to minimize Hadamards and then T-count gives **one versus linear depth**.
+
+| Target and gate budget | Initialized | Borrowed only |
+| --- | --- | --- |
+| [CCZ states](paper/16-fixed-depth.md#161-one-initialized-qubit-per-ccz-state), no gate caps | 1 layer with one helper per copy | 2 layers |
+| [Typical cubic phase state](paper/16-fixed-depth.md), no gate caps | 1 | 4 |
+| [Same cubic, shared budgets](paper/17-gate-budgets.md) | 1 | $`\Theta(n)`$ |
+
+A cubic phase state has equal magnitudes and signs $`(-1)^{f(x)}`$ for a homogeneous cubic $`f`$ on $`n`$ bits. The last two rows hold for almost every choice of its coefficients. The four-layer lower bound requires the borrowed register to return by operator identity on **all** inputs. [Four layers also suffice](paper/16-fixed-depth.md#166-the-cost-of-one-clean-layer) for every exact one-layer clean preparation that returns its helpers to zero.
+
+In the last row the minimum pair $`(n,\tau(f))`$ is the same in both models. Even allowing $`O(1)`$ extra Hadamards and $`O(n)`$ extra T gates leaves the linear gap. The [three-qubit example](paper/17-gate-budgets.md#175-eight-phases-for-one-ccz-state) keeps the Hadamard count at three. An eighth T gate reduces depth from three to two while preserving the borrowed qubit’s phase.
 
 ## A single qubit exhibits the separation
 
-Prepare the same state at error $`2^{-k}`$ for increasing $`k`$.
+For a depth separation with both gate counts optimal in order, prepare the same state at error $`2^{-k}`$ for increasing $`k`$.
 
 ```math
 |\psi_*\rangle
@@ -49,7 +63,7 @@ Native T-depth counts T or inverse T layers on distinct physical sites. Clifford
 
 ## Fixed error and sublogarithmic T-depth
 
-At error $`1/64`$, [Theorem 1](paper/02-results.md#22-the-state-preparation-theorem) uses $`O(\sqrt N)`$ borrowed wires, $`O(\sqrt N)`$ T gates and $`O(N/n)`$ total gates in $`(\log n)^{o(1)}`$ T layers. Whether constant T-depth suffices at these counts and width remains open. The separation above uses growing precision.
+At error $`1/64`$, [Theorem 1](paper/02-results.md#22-the-state-preparation-theorem) uses $`O(\sqrt N)`$ borrowed wires, $`O(\sqrt N)`$ T gates and $`O(N/n)`$ total gates in $`(\log n)^{o(1)}`$ T layers. With [initialized helpers](paper/09-discussion.md#91-what-changes-with-initialized-workspace), constant T-depth suffices at these count orders. Whether borrowed qubits can do this for **every** target [remains open](paper/09-discussion.md#94-what-remains-open). The linear gap for cubic phases uses tighter, target-specific budgets.
 
 ### How much does borrowing fewer qubits cost at this error?
 
@@ -72,10 +86,10 @@ Both compilers can read an [optimal-length description](paper/12-word-lookup.md#
 
 ## Manuscript
 
-For the depth separation, read [the model](paper/02-results.md#21-the-circuit-model), [the joint test](paper/02-results.md#26-precision-and-workspace), [the lower bound](paper/13-lower-bounds.md#132-a-common-denominator-for-all-small-minors) through §13.4 and [the initialized construction](paper/14-initialization.md). The full argument follows the order below.
+For fixed accuracy, start with [Theorems 7–9](paper/02-results.md#28-initialization-at-fixed-accuracy) and go directly to Sections 16–17. For the one-qubit separation, start with [Theorem 6](paper/02-results.md#27-the-cost-of-initialization) and follow Sections 13–14.
 
 1. [Introduction](paper/01-introduction.md) explains why initialization matters.
-2. [Computational model and main results](paper/02-results.md) states all six theorems.
+2. [Computational model and main results](paper/02-results.md) states the nine theorems.
 3. [State preparation without initialized ancillas](paper/03-state-preparation.md) reduces complex states to a constant number of exact lookups.
 4. [Exact coherent Boolean lookup](paper/04-lookup.md) cancels the unknown values of two indicator banks.
 5. [Relative signed-clock extraction](paper/05-clocks.md) reads one unknown phase label in units of another.
@@ -89,6 +103,8 @@ For the depth separation, read [the model](paper/02-results.md#21-the-circuit-mo
 13. [Lower bounds and approximate return](paper/13-lower-bounds.md) uses one entangled input for the fixed witness and the typical-target bounds.
 14. [What initialization buys](paper/14-initialization.md) proves the clean depth bounds and the separation.
 15. [Coherent state loading](paper/15-loading.md) extends the tradeoff to address-dependent states.
+16. [Initialization at fixed accuracy](paper/16-fixed-depth.md) proves the CCZ threshold and the sharp one-versus-four separation.
+17. [Depth under shared gate budgets](paper/17-gate-budgets.md) proves the growing separation and a finite T-count bound.
 
 ## Reproduce the checks
 
@@ -103,6 +119,6 @@ The [checks](VERIFICATION.md) exercise finite instances of the proof, including 
 
 ## Origin
 
-The [provenance note](PROVENANCE.md) traces each shared construction to its source revision. The proofs and checks here are self-contained. The [first release](https://github.com/GoGoKo699/Borrowed-Qubit-State-Preparation/tree/v1.0.0) covers the original fixed-accuracy result. For the workspace, preprocessing and precision theorems, cite the revision you use.
+[Hopf Frame Compilation](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/9fb3ae1c823209bbd30a1503298771cd3b260585/docs/JOINT_RETURN_FRAMES.md) prescribes every column and allows joint error including borrowed return. Here only the state column is prescribed and borrowed return is exact. The [source map](PROVENANCE.md) traces shared constructions and identifies the external premise of the separate [six-layer bound](paper/09-discussion.md#95-a-conditional-lower-bound-for-typical-states). Cite the revision you use.
 
 [Citation metadata](CITATION.cff) · [MIT license](LICENSE)

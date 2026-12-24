@@ -294,8 +294,10 @@ correlation matrix, with the actual output expectation repeated on the
 diagonal. Under our weaker test §13.3 gives only
 
 ```math
- \|C-zI_r\|_{\rm F}\le 2\epsilon\sqrt r,\qquad
- \|C\|_{\rm F},\ \|\sigma C\|_{\rm F}\le\sqrt r .
+\begin{aligned}
+ \|C-zI_r\|_{\rm F}&\le 2\epsilon\sqrt r,\\
+ \|C\|_{\rm F},\ \|\sigma C\|_{\rm F}&\le\sqrt r .
+\end{aligned}
 ```
 
 **Claim.** If $`J/r\le k/64`$, there is a list of at most $`2^{k/2}`$
@@ -328,8 +330,10 @@ copy of $`F`$ by an indeterminate $`t`$. The
 integer coefficients and the product formula
 
 ```math
- \mathrm{Res}_X(F(X),F(X+t))
- =2^{2mJ}\prod_{i,j}(t+\alpha_i-\alpha_j).
+\begin{aligned}
+ &\mathrm{Res}_X(F(X),F(X+t))\\
+ &\quad=2^{2mJ}\prod_{i,j}(t+\alpha_i-\alpha_j).
+\end{aligned}
 ```
 
 Every equal pair contributes exactly one factor of $`t`$. The first
@@ -413,5 +417,69 @@ and $`D_T\ge1`$. Since $`k/(n+a)`$ is bounded, these imply the same
 three estimates. Intersecting the two high-probability sets proves
 Theorem 5. A further union over all integers $`k\ge6`$ leaves exceptional
 measure $`2^{-\Omega(N)}`$ as $`n`$ grows.
+
+## 13.6. A limit of the minor bounds
+
+Can the same denominator method force growing borrowed depth at error
+$`1/64`$? For every target in sufficiently large dimension, there is a
+unitary preparing it to this accuracy whose transfer matrix satisfies the
+denominator allowances of a constant number of layers **at every minor
+order**. We construct a witness to the inequalities. Its circuit depth
+is unknown.
+
+Let $`e_0`$ be the first basis vector. Choose a unit vector $`w`$ orthogonal
+to both $`e_0`$ and the target $`\psi`$. The reflections
+$`H_v=I-2vv^\dagger`$ with successive normals
+$`(e_0-w)/\sqrt2`$ and $`(w-\psi)/\sqrt2`$ map $`e_0`$ to $`\psi`$,
+including its phase.
+
+**Round each normal.** Put $`q_0=\lceil(n+1)/2\rceil+30`$ and
+$`\delta=2^{-q_0}`$. Among the $`2N`$ real coordinates reserve the four
+smallest in absolute value. Round the others toward zero to multiples of
+$`\delta`$. The missing squared norm is at most
+
+```math
+\mu=\frac{4}{2N}+2\sqrt{2N}\,\delta
+```
+
+by Cauchy–Schwarz, and it is a nonnegative integer times $`\delta^2`$.
+Lagrange's four-square theorem lets us fill the reserved coordinates on
+the same grid to reach unit norm. The distance to the original normal is
+at most
+
+```math
+\sqrt{2N}\,\delta+\sqrt{2/N}+\sqrt\mu\lt2^{-10}
+```
+
+for large $`n`$. Since $`\|H_v-H_{v'}\|\le4\|v-v'\|`$, the product
+$`W`$ of the rounded reflections gives vector error below $`1/64`$.
+
+**Compare all minor orders.** The entries of $`2^{4q_0-2}W`$ are Gaussian
+integers. The Pauli transfer of $`W\otimes I_b`$ is the transfer of $`W`$
+tensored with identity, so $`2^{8q_0-4+n}`$ clears its denominators. Write
+$`M`$ for this transfer and $`D=4^{n+b}`$ for its dimension. The two
+reflections give $`\mathrm{rank}(W-I)\le2`$. Expanding
+$`W\otimes\overline W-I`$ as two terms gives rank at most $`4N`$.
+Thus $`\mathrm{rank}(M-I)\le r_0=4N\,4^b`$.
+
+Expand any order-$`j`$ minor around the identity. Terms using more than
+$`r_0`$ columns from $`M-I`$ vanish. Orthogonality gives the same bound for
+the complementary minor of order $`D-j`$. The required exponent of
+$`\sqrt2`$ is therefore at most
+
+```math
+(10n+488)\min\{j,r_0,D-j\}.
+```
+
+In the diagonal reduction of §13.2, take a layer of $`n`$ active sites
+and sum the largest $`j`$ exponents. At least a fraction
+$`4^{-\lceil n/4\rceil}/2`$ of the exponents are at least $`n/4`$.
+Indeed, fix the first $`\lceil n/4\rceil`$ draws at one and take a
+nonnegative remaining sum. This fraction exceeds $`r_0/D=4/N`$ for
+large $`n`$. By symmetry, the sum of the largest $`j`$ exponents is at
+least $`(n/4)\min\{j,r_0,D-j\}`$. Cauchy–Binet adds the allowances
+under multiplication. A constant number of layers therefore covers
+the whole profile. A stronger obstruction would need more information
+than these denominator bounds alone.
 
 [Next · What initialization buys](14-initialization.md)

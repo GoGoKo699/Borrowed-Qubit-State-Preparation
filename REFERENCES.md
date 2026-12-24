@@ -8,6 +8,12 @@ Ruge Lin, [Sublogarithmic T-Depth for Quantum State Preparation and Hopf Frames]
 
 The [original statements](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/manuscript/PUBLICATION_SCOPE.md) give the complete-frame theorem (Theorem 2), its state corollary (Theorem 1) and exact lookup (Theorem 3). Our Theorem 2 specializes the lookup to a scalar output and includes an elementary gate bound. The [provenance map](PROVENANCE.md) identifies the clock, routing, rotation and lower-bound arguments used here. The later [fixed-precision frame corollary](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/9fb3ae1c823209bbd30a1503298771cd3b260585/docs/JOINT_RETURN_FRAMES.md) removes the initialized helper with joint operator error. The [exact-return frame theorem](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/9fb3ae1c823209bbd30a1503298771cd3b260585/docs/ZERO_CLEAN_FRAMES.md) uses a separate layerwise construction. Neither later result is an input to this paper.
 
+## Signed correlations
+
+Ruge Lin, [Signed endpoint laws for two arbitrary native T banks](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/9fb3ae1c823209bbd30a1503298771cd3b260585/research/depth/TWO_BANK_SIGNED_LAW.md), Hopf Frame Compilation, revision 9fb3ae1.
+
+[§9.5](paper/09-discussion.md#95-a-conditional-lower-bound-for-typical-states) assumes this signed-law theorem for its six-layer lower bound on Haar-typical states. Theorems 1–9 do not use it.
+
 ## GKW
 
 David Gosset, Robin Kothari and Kewen Wu, [Quantum State Preparation with Optimal T-Count](https://arxiv.org/pdf/2411.04790), [Quantum 10, 2168 (2026)](https://doi.org/10.22331/q-2026-07-22-2168).
@@ -79,6 +85,18 @@ K. de Leeuw, Y. Katznelson and J.-P. Kahane, *Sur les coefficients de Fourier de
 Soichiro Yamazaki, Seiseki Akibue and Kaoru Sano, [Multi-qubit controlled gate synthesis without T-count overhead in the small-error limit](https://arxiv.org/pdf/2603.14202v3), Theorem 1. For $`p`$ address bits and maximum even individual synthesis cost $`m`$, their multiplexer construction uses $`m+O(\sqrt{2^p(m+1)})`$ T gates with $`O(m+p+1)`$ clean and $`O(\sqrt{2^p(m+1)})`$ dirty auxiliaries, all restored exactly. The square-root T-count scale has this precedent. [Sections 11](paper/11-rotations.md) and [12](paper/12-word-lookup.md) require no initialized helpers, account for every elementary gate and track width and T-depth. We claim no improvement in their leading coefficient.
 
 Pei Yuan and Shengyu Zhang, [Optimal (controlled) quantum state preparation and improved unitary synthesis by quantum circuits with any number of ancillary qubits](https://arxiv.org/abs/2202.11302), Quantum **7**, 956 (2023). Their cost model uses arbitrary single-qubit gates and CNOT and counts ordinary depth. [Section 15](paper/15-loading.md) gives a borrowed-workspace Clifford+T bound for this established task.
+
+## Phase polynomials and scheduling
+
+* Cody Jones, [Novel constructions for the fault-tolerant Toffoli gate](https://arxiv.org/abs/1212.5069), §II. The four-T Toffoli construction is background for the phase correction in [§16.1](paper/16-fixed-depth.md#161-one-initialized-qubit-per-ccz-state). Our task there is to prepare a product of CCZ states without measurements.
+* Matthew Amy, Dmitri Maslov and Michele Mosca, [Polynomial-time T-depth Optimization of Clifford+T circuits via Matroid Partitioning](https://arxiv.org/abs/1303.2042). See the scheduling of linear Boolean functions in a phase polynomial. [§17.1](paper/17-gate-budgets.md#171-scheduling-a-minimum-list) needs only a sequence of independent subsets.
+* Luke Heyfron and Earl T. Campbell, [An Efficient Quantum Compiler that reduces T count](https://arxiv.org/pdf/1712.01557), Eqs. (7) and (11). The signature tensor records phases modulo diagonal Cliffords. Compare the commuting rotations in [§16.4](paper/16-fixed-depth.md#164-counting-the-commuting-phases) and the repeated differences in [§17.4](paper/17-gate-budgets.md#174-allowing-extra-hadamards).
+
+## Lampert
+
+Amichai Lampert, [Slice rank and analytic rank for trilinear forms](https://arxiv.org/html/2404.19704v2), Theorem 1.2.
+
+For trilinear forms over any finite field, this theorem bounds slice rank in terms of analytic rank. [§17.4](paper/17-gate-budgets.md#174-allowing-extra-hadamards) applies it over the binary field when additional Hadamards permit interfering paths. The [minimum-Hadamard argument](paper/17-gate-budgets.md#173-the-price-at-the-hadamard-minimum) is elementary.
 
 ## Counting and arithmetic
 
