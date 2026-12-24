@@ -23,6 +23,21 @@ class PrecisionBoundsTests(unittest.TestCase):
                 bound = min(h, sqrt(initialized * h * log(4)))
                 self.assertGreaterEqual(total / rank, -bound - 1e-12, (h, initialized))
 
+    def test_minor_allowances_for_two_reflections(self):
+        # Section 13.6. A borrowed spectator multiplies both the rank
+        # bound and each layer multiplicity by four, so take b=0.
+        for n in (16, 17, 32, 63, 128, 255, 488, 489, 512):
+            q = (n+2)//2 + 30
+            exponent = 2 * (8*q - 4 + n)
+            self.assertLessEqual(exponent, 10*n + 488)
+            # Count exponents at least n/4 exactly, then use symmetry
+            # for complementary minors.
+            threshold = (n+3)//4
+            upper_tail = sum(comb(2*n, i) for i in range(n+threshold, 2*n+1))
+            self.assertGreaterEqual(upper_tail, 4 * 2**n)
+            if n >= 488:
+                self.assertLessEqual(exponent, 44 * threshold)
+
     def test_nonzero_quadratic_norm_for_one_third(self):
         # z = (c+d sqrt(2))/sqrt(2)^m. Both embeddings are bounded by
         # one iff |c| + sqrt(2)|d| <= sqrt(2^m). Test this using integers.

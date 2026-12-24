@@ -103,12 +103,9 @@ other columns of the payload unitaries.
 
 ## 15.3. Scope
 
-The count comparison is a worst-case statement at a specified precision and
-workspace budget. The depth separation in [Section 14](14-initialization.md)
-already occurs for one fixed state as the requested error shrinks. At fixed
-error and square-root borrowed width we still lack either a constant-depth
-construction at both counts or a lower bound excluding it. The operator norm
-statement here concerns the specified preparation subspace. Full prescribed
-frames are a different task.
+The operator norm here concerns the specified preparation subspace. Full
+prescribed frames constrain the other input columns too. We now return to
+a single state, hold the error fixed and ask how much depth initialization
+can save as the output grows.
 
-[References](../REFERENCES.md) · [Manuscript contents](../README.md)
+[Next · Initialization at fixed accuracy](16-fixed-depth.md)

@@ -12,7 +12,7 @@ Take a $`p`$-bit address with $`M=2^p`$. The following circuit uses $`O(\sqrt M)
 2. Combine the equality bits for the first two fields by all pairwise ANDs. Do the same for the other two fields. Use initialized copies of the controls so all Toffolis can act on disjoint triples. This gives the two half-address indicators $`a,b`$ at constant T-depth and $`O(\sqrt M)`$ additional width and gates.
 3. For the truth matrix $`D`$ of [§4.3](04-lookup.md#43-from-two-indicators-to-one-arbitrary-truth-table), compute $`Db`$ into a zero bank using [§8.1](08-counts.md#81-a-rectangular-cnot-construction). Compute the coordinatewise products with $`a`$ in parallel and XOR their parity into an arbitrary target. Reverse every calculation except the parity XOR. This erases the temporary records and cancels any phases of the equality calculations.
 
-Thus a clean supply gives exact lookup with constant T-depth, $`O(\sqrt M)`$ T gates and $`O(M/(p+1))`$ elementary gates. Inserting these lookups into [Section 3](03-state-preparation.md) gives **constant T-depth for state preparation with initialized workspace** at the same accuracy and count orders. The number of calls and the suffix synthesis lengths are absolute constants. This comparison is our deduction from the cited result. It gives no lower bound separating initialized and borrowed circuits.
+Thus a clean supply gives exact lookup with constant T-depth, $`O(\sqrt M)`$ T gates and $`O(M/(p+1))`$ elementary gates. Inserting these lookups into [Section 3](03-state-preparation.md) gives **constant T-depth for state preparation with initialized workspace** at the same accuracy and count orders. The number of calls and the suffix synthesis lengths are absolute constants. This deduction gives the clean upper bound for arbitrary targets. [Theorems 7–9](02-results.md#28-initialization-at-fixed-accuracy) compare the two models on specific families.
 
 ## 9.2. Which bounds were already known?
 
@@ -40,6 +40,41 @@ At width $`\Theta(\sqrt N)`$, can one achieve constant T-depth with *only borrow
 
 [Theorem 4](02-results.md#25-deterministic-classical-preprocessing) bounds compilation time in terms of the explicit input table. That table already has $`2^n`$ entries. The clock searches have large constants, the Clifford networks may be deep and the fastest construction uses exponentially many borrowed qubits. An implementation for a particular device would also need to account for connectivity and the cost of Clifford layers. Theorem 1 prescribes a single vector at fixed error. It places no approximation requirement on the remaining columns of the output unitary.
 
-The next sections let the requested precision grow. The [one-qubit separation](14-initialization.md) concerns that regime. It coexists with the fixed-error question above.
+The [cubic phase family](16-fixed-depth.md) gives a different fixed-error question. Without gate caps, exact operator return raises the typical minimum T-depth from one to four. With the [shared Hadamard and T budgets](17-gate-budgets.md), it rises from one to linear. The targets use only polynomially many gates. Neither conclusion rules out a constant-depth preparation of every target at the larger count budgets of Theorem 1.
+
+Can the initialization gap grow at fixed error when gate counts and width are free? [§16.6](16-fixed-depth.md#166-the-cost-of-one-clean-layer) rules out starting from an exact one-layer preparation with clean helpers returned to zero. Exact clean depth two is open. The [minor inequalities](13-lower-bounds.md#136-a-limit-of-the-minor-bounds) used for the one-qubit separation have a specific limitation here.
+
+## 9.5. A conditional lower bound for typical states
+
+One can exclude five layers for a Haar-random state using an external result. This consequence is separate from the cubic separations. Assume the [signed-law theorem for two native layers](../REFERENCES.md#signed-correlations). At error $`1/64`$ and with operator return $`V=U\otimes I_b`$, a Haar-random state needs at least **six** T layers with probability $`1-\exp(-\Omega(N))`$, regardless of borrowed width and counts.
+
+The premise concerns two native T layers with intervening Cliffords. Dress a commuting family of input Pauli probes and one of output probes by a native layer at each end. Their signed, normalized Choi correlations indexed by $`\ell`$ bits have an entrywise $`\eta`$-approximation described by $`\mathrm{poly}(\ell,1+\log(1/\eta))`$ bits, independent of width. We show how to obtain a complete measurement distribution of a prepared state from such a record.
+
+**Cancel the fifth layer.** Pad shorter circuits with empty layers. Transport the physical Z space through the final Clifford to obtain a maximal commuting label space $`L`$. Probes in $`L`$ pull back to Z strings that commute with the fifth layer. Let $`S`$ be the projection of $`L`$ onto the data. Under symplectic orthogonality,
+
+```math
+v\in S^\perp
+\iff (v,0)\in L^\perp=L .
+```
+
+Thus $`S^\perp\subseteq S`$. A maximal commuting subspace of $`S/S^\perp`$ lifts to an $`n`$-dimensional commuting data space. Choose generators $`P_i`$ and lifts $`P_i\otimes B_i`$ in $`L`$. The $`B_i`$ commute since the lifts and the $`P_i`$ do. Superscripts below select products of generators.
+
+For $`a,v\in\mathbb F_2^n`$, choose output probes $`P^a\otimes B^a`$ and input probes $`Z^v\otimes B^a`$. The two families commute separately. Transpose the input observable in the Choi convention, including the signs of any Y factors. By full return the paired borrowed factors cancel from the normalized transfer entries, leaving
+
+```math
+m(a,v)=2^{-n}\mathrm{Tr}(P^a U Z^v U^\dagger).
+```
+
+Layers one and four dress the probes around layers two and three. The premise applies with $`\ell=2n`$. If independent probe labels are needed, add idle Bell pairs with matching Z probes at both ends, giving transfer factor one.
+
+**Recover the distribution.** Expand the zero-input projector and the joint eigenprojectors of the $`P_i`$. The probabilities for $`U|0^n\rangle`$ in that basis are
+
+```math
+p_y=2^{-n}\sum_{a,v}(-1)^{a\cdot y}m(a,v).
+```
+
+At $`\eta=2^{-3n}`$ the absolute error is at most $`2^{-2n}`$ per entry, or $`2^{-n-1}`$ in half the $`\ell_1`$ norm. Recording the signed basis generators costs another $`O(n^2)`$ bits.
+
+Fix any predicted vector and basis. Pair the $`N`$ entries in disjoint pairs $`(i,j)`$ with the larger prediction first. By [§8.4](08-counts.md#84-worst-case-lower-bounds), Haar probabilities are $`X_i/\sum_j X_j`$ for independent mean-one exponentials. In each pair $`X_j-X_i\ge1`$ with probability $`1/(2e)`$. By exponential concentration, except with probability $`\exp(-\Omega(N))`$, at least $`N/16`$ pairs have this reversal and the total mass is at most $`3N/2`$. Each reversal costs at least $`1/\sum_j X_j`$ in the sum of absolute errors. Half that sum is therefore at least $`1/48`$, exceeding $`1/64+2^{-n-1}`$ for large $`n`$. Measurement cannot increase trace distance. A union bound over the $`2^{\mathrm{poly}(n)}`$ records and bases proves the conditional claim.
 
 [Next · State preparation at arbitrary precision](10-precision.md)
