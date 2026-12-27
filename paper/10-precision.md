@@ -274,74 +274,33 @@ wires exactly.
 
 ## 10.4. Writing the last four outputs
 
-After ideal amplification all four reserved bits are zero. Write
-the normalized block $`\chi_i`$ on them by the rotation tree of
-[§3.4](03-state-preparation.md#34-writing-complex-suffixes-with-the-correct-phase),
-using [uniformly controlled rotations](../REFERENCES.md#circuit-ingredients).
-For $`n\le4`$ write $`\phi`$ on the entire register by the same
-tree. The common scale cancels, so the raw input pairs suffice.
+For $`n>4`$ ideal amplification leaves the four reserved bits at zero.
+Apply the [rotation tree of §3.4](03-state-preparation.md#a-tree-of-rotations)
+to write $`\chi_i`$ on them at address $`i`$. The raw integer pairs
+suffice since the common scale cancels. Keep the literal angles,
+including the first Z rotation of each final pair. It supplies the
+pair's common phase, and reducing a controlled angle modulo
+$`2\pi`$ could change its sign. For synthesis we replace the fixed fifteen-bit
+grid of §3.4 with the words of [Section 11](11-rotations.md).
 
-Read the bits from most to least significant, controlling each
-rotation on every preceding bit. Until the final bit, let $`l,r`$
-be the lengths of the left and right child subvectors. Apply
-$`R_Y(2\,\mathrm{atan2}(r,l))`$. The cosine and sine of the
-half-angle divide the parent amplitude in proportion to $`l,r`$.
-Inductively each final pair carries its correct nonnegative weight
-within the block.
-
-For each pair of complex entries $`c_0,c_1`$ let $`\alpha_j=\arg c_j`$.
-Apply in chronological order
-
-```math
-\begin{aligned}
-&R_Z(-\alpha_0-\alpha_1),\\
-&R_Y(2\,\mathrm{atan2}(|c_1|,|c_0|)),\\
-&R_Z(\alpha_1-\alpha_0).
-\end{aligned}
-```
-
-The first rotation contributes the common phase
-$`e^{i(\alpha_0+\alpha_1)/2}`$. The last contributes opposite
-half-differences, giving exactly $`e^{i\alpha_0}`$ and
-$`e^{i\alpha_1}`$ on the two entries. Relative phases between
-different pairs are therefore correct. Set $`\arg 0=0`$ and
-$`\mathrm{atan2}(0,0)=0`$. These choices also give the zero basis
-state for a completely zero block. Preserve the literal rotation
-angles throughout. Reducing a controlled angle modulo $`2\pi`$
-could change a relative sign.
-
-The ideal output for $`n>4`$ is therefore
+The ideal output is
 
 ```math
 \sum_i (t_i/\rho)|i\rangle|\chi_i\rangle .
 ```
 
-Its distance from $`\phi`$ is exactly $`\|t/\rho-\ell\|_2`$.
-The direct tree gives $`\phi`$ itself.
+Its distance from $`\phi`$ is exactly $`\|t/\rho-\ell\|_2`$ by §10.1.
+For $`n\le4`$ the same tree on all outputs gives $`\phi`$ directly.
 
 ### Keeping one helper free
 
-The final wire can help with every earlier lookup. For $`n\ge2`$
-split each of the last three rotations before rounding. With all
-earlier controls fixed, let $`\theta_0,\theta_1`$ be its angles at
-the two values of the penultimate bit. Put
-
-```math
-\sigma=\frac{\theta_0+\theta_1}{2},\qquad
-\Delta=\frac{\theta_0-\theta_1}{2}.
-```
-
-For $`C`$ a CNOT from the penultimate bit to the last, apply
-
-```math
-R_P(\sigma),\quad C,\quad R_P(\Delta),\quad C .
-```
-
-Since $`XPX=-P`$ for $`P=Y,Z`$, the net angle is $`\sigma+\Delta`$
-or $`\sigma-\Delta`$ as required. Both tables omit the penultimate
-wire, so it can help with each lookup and is restored before the
-next CNOT. For $`n=1`$ use three unconditional rotations. The entire
-tree thus needs at most $`3+2\cdot3=9`$ rotation layers.
+Use the final wire as the lookup helper until it becomes the target.
+For $`n\ge2`$ apply the [split in §3.4](03-state-preparation.md#34-writing-complex-suffixes-with-the-correct-phase)
+before rounding each of the last three angles. Both the half-sum and
+half-difference tables omit the penultimate wire, so each lookup
+can borrow and restore it before the next CNOT. This gives
+at most $`3+2\cdot3=9`$ rotation layers. For $`n=1`$ the three rotations
+are unconditional.
 
 ## 10.5. Error on the full register
 

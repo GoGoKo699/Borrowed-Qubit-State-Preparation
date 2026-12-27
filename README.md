@@ -2,13 +2,13 @@
 
 **Ruge Lin · Research manuscript**
 
-How much does it cost to prepare a quantum state if every spare qubit already holds information?
+What does it cost to prepare a state when every spare qubit already holds information?
 
-**Borrowing matches initialization in both worst-case gate counts. Initialization can still save an unbounded factor in T-depth.** This happens even for a single qubit as precision grows. At fixed error, the answer can depend on the gate budget.
+**Borrowing matches initialization in both worst-case gate counts. Initialization can still save an unbounded factor in T-depth.**
 
 [Read the paper](paper/01-introduction.md) · [Nine theorems](paper/02-results.md) · [Verification](VERIFICATION.md) · [References](REFERENCES.md)
 
-The target is a known complex unit vector. The $`n`$ output qubits start at zero. The circuit can choose all other columns of its unitary $`U`$. It implements $`U\otimes I_b`$ **exactly** on the entire space, so even a borrowed register entangled with a reference returns intact. Only the prepared vector $`U|0^n\rangle`$ incurs approximation error.
+Only one column of $`U`$ is prescribed. Starting from $`n`$ zero outputs, $`U|0^n\rangle`$ must approximate a known complex unit vector. The circuit implements $`U\otimes I_b`$ **exactly** on all inputs, preserving the borrowed register even when it is entangled with a reference.
 
 ## Precision and workspace
 
@@ -25,11 +25,11 @@ Here $`d(n)=2^{O(\sqrt{\log\log(n+4)})}`$. T-depth counts layers of T or inverse
 
 ### Can every state have constant T-depth?
 
-At error $`1/64`$ with $`O(\sqrt N)`$ borrowed qubits, [Theorem 1](paper/02-results.md#22-the-state-preparation-theorem) attains $`O(\sqrt N)`$ T gates and $`O(N/n)`$ total gates in $`(\log n)^{o(1)}`$ T layers. [Initialized workspace](paper/09-discussion.md#91-what-changes-with-initialized-workspace) permits constant depth at these count orders. The [borrowed-only question](paper/09-discussion.md#94-what-remains-open) remains open. With [only the output wires](paper/08-counts.md#88-state-preparation-on-the-output-wires-alone) the optimal worst-case depth is $`\Theta(N/n^2)`$.
+At error $`1/64`$ and $`\Theta(\sqrt N)`$ borrowed qubits, [Theorem 1](paper/02-results.md#22-the-state-preparation-theorem) gives $`(\log n)^{o(1)}`$ T-depth with both counts optimal. [Initialized helpers](paper/09-discussion.md#91-what-changes-with-initialized-workspace) permit constant T-depth at those counts. The [borrowed case](paper/09-discussion.md#94-what-remains-open) remains open. With [only the output wires](paper/08-counts.md#88-state-preparation-on-the-output-wires-alone) the answer is $`\Theta(N/n^2)`$ in the worst case.
 
 ## What does initialization buy at fixed accuracy?
 
-At error $`1/64`$, a typical cubic phase state takes **one T layer with initialized workspace and four with borrowed workspace**. Tighter gate budgets turn this into a linear separation.
+Compare the minimum T-depth at error $`1/64`$. The last two rows use the same state, with equal magnitudes and signs $`(-1)^{f(x)}`$ for a typical homogeneous cubic $`f`$ on $`n`$ bits.
 
 | Target and gate budget | Initialized | Borrowed only |
 | --- | --- | --- |
@@ -37,9 +37,9 @@ At error $`1/64`$, a typical cubic phase state takes **one T layer with initiali
 | [Typical cubic phase state](paper/16-fixed-depth.md), no gate caps | 1 | 4 |
 | [Same cubic, shared budgets](paper/17-gate-budgets.md) | 1 | $`\Theta(n)`$ |
 
-A cubic phase state has equal magnitudes and signs $`(-1)^{f(x)}`$ for a homogeneous cubic $`f`$ on $`n`$ bits. The last two rows hold for almost every choice of coefficients. The four-layer lower bound uses exact borrowed return on all inputs. [Four layers suffice](paper/16-fixed-depth.md#166-the-cost-of-one-clean-layer) for every exact one-layer clean preparation that restores its helpers.
+The four-layer lower bound requires exact borrowed return on all inputs. [Four layers suffice](paper/16-fixed-depth.md#166-the-cost-of-one-clean-layer) for any exact one-layer initialized preparation that restores its helpers.
 
-Both models can minimize Hadamards first and then T-count at the same pair $`(n,\tau(f))`$. The last row allows $`O(1)`$ extra Hadamards and $`O(n)`$ extra T gates. These budgets are specific to the target.
+In both models the minimum Hadamard count is $`n`$. At that minimum the least T-count is $`\tau(f)`$. The last row allows $`O(1)`$ additional Hadamards and $`O(n)`$ additional T gates.
 
 ## A single qubit exhibits the separation
 
@@ -57,8 +57,6 @@ What if just $`a`$ helpers start at zero? Write $`t=\min(k,a+1)`$. At the same l
 
 ## Manuscript
 
-For the count proof, follow Sections 3–8 at fixed error and 10–13 at variable precision. For the one-qubit example, go to Sections 13–14. For the CCZ and cubic examples, go to Sections 16–17.
-
 | Topic | Chapters |
 |---|---|
 | Model and results | 1 [Introduction](paper/01-introduction.md) · 2 [Computational model and main results](paper/02-results.md) |
@@ -72,18 +70,11 @@ For the count proof, follow Sections 3–8 at fixed error and 10–13 at variabl
 
 ## Reproduce the checks
 
-Run from the repository root in a Python environment with pip.
-
-```bash
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
-```
-
-The [checks](VERIFICATION.md) exercise finite instances of the proof, including phases, reversals and entangled inputs. The fixed-error [runnable example](VERIFICATION.md#generating-a-circuit) generates the tables and streams a reference Clifford+T circuit. Its simple lookup expansion is for verification. The variable-precision tests cover individual constructions and proof identities. The optimized schedules are given in [§8.10](paper/08-counts.md#810-generating-the-native-gate-list) at fixed error and [§12.4](paper/12-word-lookup.md#124-fitting-the-rotation-words-at-every-width) at variable precision.
+[Run the finite checks](VERIFICATION.md) or [generate a reference circuit](VERIFICATION.md#generating-a-circuit). The example uses a simple lookup expansion. The optimized schedules appear in [Section 8.10](paper/08-counts.md#810-generating-the-native-gate-list) and [Section 12.4](paper/12-word-lookup.md#124-fitting-the-rotation-words-at-every-width).
 
 ## Origin
 
-The [fast Hopf frame compiler](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/9fb3ae1c823209bbd30a1503298771cd3b260585/docs/JOINT_RETURN_FRAMES.md) prescribes every column and includes borrowed return in its joint error. Here the compiler may choose the completion and must return borrowed wires exactly. In [Hopf Coherent Updates](https://github.com/GoGoKo699/Hopf-Coherent-Updates/blob/main/science/state.md) an objective determines a hidden target, so preparing even the first column costs objective calls.
+The [fast Hopf frame compiler](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/9fb3ae1c823209bbd30a1503298771cd3b260585/docs/JOINT_RETURN_FRAMES.md) prescribes every column and includes work return in the joint error. In [Hopf Coherent Updates](https://github.com/GoGoKo699/Hopf-Coherent-Updates/blob/main/science/state.md) an objective hides the target, so even preparing one column costs objective calls.
 
 The [source map](PROVENANCE.md) traces the shared constructions and identifies the external premise of the separate [six-layer bound](paper/09-discussion.md#95-a-conditional-lower-bound-for-typical-states). Cite the revision you use.
 

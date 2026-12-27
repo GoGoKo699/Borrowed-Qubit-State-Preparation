@@ -109,65 +109,32 @@ each pair $`(j,i)`$, with exponents
 z_j Y_i (D_{t,j}X)_i .
 ```
 
-Use a private arbitrary bit $`r`$ for each pair. For the three
-factors $`x_1,x_2,x_3`$ the
-[cubic identity](05-clocks.md#51-elementary-tools-with-borrowed-work)
-gives
-
-```math
-\begin{aligned}
-&\sum_{E\subseteq\{1,2,3\}}(-1)^{|E|}
-  \left(r\oplus\bigoplus_{a\in E}x_a\right)\\
-&\qquad=-4(-1)^r x_1x_2x_3\\
-&\qquad\equiv4x_1x_2x_3\pmod 8 .
-\end{aligned}
-```
-
-For each subset compute all its parities into the private bits,
-apply T for even cardinality or T-dagger for odd cardinality,
-then reverse the parity circuit. All physical T targets in this
-layer are distinct. The shared inputs occur only in Clifford
-intervals. Whenever the third factor occurs, one rectangular map
-from $`X`$ into the private bits supplies all its entries.
-By §8.1 this costs $`O(J^2/\log_2(J+2))`$ gates including reversal.
-The remaining parities and Hadamards cost $`O(J)`$ gates. We obtain
-$`P_t`$ in eight T layers with $`O(J)`$ T gates and private bits.
+Apply the [bilinear circuit of §4.4](04-lookup.md#44-implementing-the-bilinear-form)
+to all $`u`$ outputs together, with one private phase bit per pair
+$`(j,i)`$. The $`uH\le J`$ T targets are distinct in each of the eight
+layers. Shared operands occur only in the Clifford intervals.
+Whenever the third factor occurs, a **single** [rectangular map](08-counts.md#81-a-rectangular-cnot-construction)
+from $`X`$ into the private bits supplies all its entries from the
+stacked matrix. Including reversal this costs $`O(J^2/\log_2(J+2))`$
+gates. The remaining parities and Hadamards cost $`O(J)`$ gates.
+Thus $`P_t`$ uses $`O(J)`$ T gates and private bits.
 
 ## 12.3. Selecting the block once per corner
 
-We need the addition $`F_c`$ of $`L_c(Y,X)`$ at the input block
-label. If $`K=1`$ use $`P_0`$ directly. Otherwise follow the
-[two traversals of §8.5](08-counts.md#two-traversals-remove-the-unknown-controls).
+Let $`F_c`$ add $`L_c(Y,X)`$ at the input block label. For $`K=1`$
+use $`P_0`$ directly. Otherwise apply the [controlled block](08-counts.md#one-controlled-block)
+and [two traversals](08-counts.md#two-traversals-remove-the-unknown-controls)
+of §8.5 with a temporary word $`e`$ in place of the temporary bit.
+The leaf selector $`h`$ controls only the addition of $`e`$ to $`z`$.
+The $`u`$ [Toffolis with a shared control](05-clocks.md#cubic-phases-and-shared-controls)
+use one private phase bit each. This keeps each leaf at $`O(1)`$ T
+layers and $`O(J)`$ work since $`u\le J`$. Each leaf still preserves
+the banks, address and selector stack. The additions commute, so
+the same two visits select $`[c=t]L_t(Y,X)`$ in all coordinates at
+once, with $`O(K)`$ gates for the edges.
 
-At a leaf with selector bit $`h`$, run $`P_t`$ on a separate
-arbitrary word $`e`$ and let $`C`$ add $`he`$ into $`z`$. Execute
-
-```math
-P_t,\quad C,\quad P_t^\dagger,\quad C^\dagger .
-```
-
-The old $`e`$ cancels and $`z`$ gains $`hL_t(Y,X)`$. Only $`C`$
-needs the extra control. Its $`u`$ Toffolis share $`h`$ and use
-one private phase bit per output as above. Thus each leaf still
-costs $`O(1)`$ T layers and $`O(J)`$ work.
-
-Each leaf preserves the address, both banks and the selector stack.
-The word additions therefore commute, and the same selector controls
-all $`u`$ bits. At leaf $`t`$, the two selector values of §8.5 satisfy
-$`v_r\oplus v'_r=[c=t]`$ for $`r=\log_2 K`$. The two visits together
-add $`[c=t]L_t(Y,X)`$ to $`z`$. The traversals restore all $`r`$ stack
-bits and cost $`O(K)`$ gates for the edge updates.
-
-Let $`A`$ toggle $`Y`$ by $`e_a`$ and $`B'`$ toggle $`X`$ by $`e_{b'}`$.
-Run chronologically
-
-```math
-\begin{aligned}
-&F_c,\ A,\ F_c^\dagger,\ B',\\
-&F_c,\ A^\dagger,\ F_c^\dagger,\ (B')^\dagger .
-\end{aligned}
-```
-
+Use $`F_c`$ in the [four-corner identity](04-lookup.md#41-four-evaluations-cancel-the-unknown-banks)
+with shifts $`e_a,e_{b'}`$ on $`Y,X`$ respectively.
 For every $`j`$ the four corners add $`e_a^{\mathsf T}D_{c,j}e_{b'}`$.
 There are **four indicator visits in total** across all blocks
 and output bits. Both banks and all helpers return with phase one.

@@ -32,31 +32,11 @@ For the balanced split in [§4.3](04-lookup.md) we have $`HJ=M=2^p`$, $`q=\Theta
 
 In the bilinear operation of §4.4, exactly four of the eight parity patterns require $`DX`$. Compute and undo the map for each of these four patterns. The remaining CNOTs and Hadamards cost $`O(H+1)`$ per pattern. The four evaluations together have at most 32 T layers outside the indicators. All phase gates act on distinct private bits within each layer. The rectangular map changes neither this schedule nor the T-count.
 
-The four indicator visits have combined volume $`O(\sqrt M)`$ by [§7.3](07-depth.md). They have combined T-depth $`O(d(p))`$. The two arbitrary banks and the phase bits need $`H+J+H=O(\sqrt M)`$ wires, plus $`O(\sqrt M)`$ private indicator helpers. Since $`\sqrt M=O(M/(p+1))`$, the resulting query has
-
-```math
-\begin{aligned}
-T,\ b&=O(\sqrt M),\\
-G&=O(M/(p+1)),\\
-D_T&=O(d(p)).
-\end{aligned}
-```
-
-The address, both banks and every helper are restored. The four evaluations give exactly the required XOR on the target, so this completes Theorem 2.
+The four indicator visits have combined volume $`O(\sqrt M)`$ by [§7.3](07-depth.md). They have combined T-depth $`O(d(p))`$. The two arbitrary banks and the phase bits need $`H+J+H=O(\sqrt M)`$ wires, plus $`O(\sqrt M)`$ private indicator helpers. Since $`\sqrt M=O(M/(p+1))`$, these costs give all three bounds of [Theorem 2](02-results.md#23-the-exact-lookup-theorem). The four evaluations implement the XOR exactly and restore the address, banks and helpers.
 
 ## 8.3. One state preparation circuit
 
-[Section 3](03-state-preparation.md) uses a constant number of scalar queries on at most $`n`$ bits, including those inside actual inverses. In the banked layout this means at most 376 queries. The fixed rotation words have constant cost. We reuse the borrowed pool only at completed boundaries. The function $`2^p/(p+1)`$ is nondecreasing for integer $`p\ge0`$. Summing the query costs, adding $`O(n)`$ elementary Clifford gates and $`O(1)`$ additional T gates, and including the separate borrowed sign target gives
-
-```math
-\begin{aligned}
-T,\ b&=O(2^{n/2}),\\
-G+T&=O(2^n/n),\\
-D_T&=O(d(n)).
-\end{aligned}
-```
-
-Every step used to reduce the count is exact. In particular the linear maps act only on the banks already allocated in §4. The same circuit therefore satisfies the vector error and exact factorization in Theorem 1.
+The banked layout of [§3.5](03-state-preparation.md#35-selection-and-resource-accounting) uses at most 376 scalar queries, including inverses. Their address lengths satisfy $`p\le n`$. Both $`2^p/(p+1)`$ and $`d(p)`$ are nondecreasing, so we can charge every query at $`p=n`$. A separate borrowed sign target, $`O(n)`$ Clifford gates and $`O(1)`$ T gates fit the same bounds. Reuse the borrowed pool only at completed query boundaries. Exact lookup preserves the vector error and exact factorization of [Theorem 1](02-results.md#22-the-state-preparation-theorem).
 
 ## 8.4. Worst-case lower bounds
 
@@ -68,9 +48,9 @@ Every step used to reduce the count is exact. In particular the linear maps act 
 2^{O((s+1)\log_2(n+s+2))}.
 ```
 
-One output vector within distance $`\eta=1/64`$ of a target must have squared overlap at least $`1-\eta^2`$ with it. For a fixed output and a Haar-uniform target in dimension $`N`$, this event has probability $`(\eta^2)^{N-1}`$. To see this, align the fixed output with the first coordinate. The squared overlap is distributed as $`E_1/\sum_{i=1}^N E_i`$ for independent mean-one exponential variables obtained by normalizing a complex Gaussian vector. Conditioning on $`E_2,\ldots,E_N`$ and integrating the exponential tail gives the stated probability.
+For $`0\le\eta\le1`$, trace distance at most $`\eta`$ between pure states is equivalent to squared overlap at least $`1-\eta^2`$. This includes every target within vector error $`\eta`$ of the output. To compute the Haar measure $`(\eta^2)^{N-1}`$ of the resulting cap, align the fixed output with the first coordinate. The squared overlap is distributed as $`E_1/\sum_{i=1}^N E_i`$ for independent mean-one exponential variables obtained by normalizing a complex Gaussian vector. Conditioning on $`E_2,\ldots,E_N`$ and integrating the exponential tail gives the stated probability.
 
-Covering every target therefore requires $`(s+1)\log_2(n+s+2)=\Omega(N)`$. For $`s\le N`$ the logarithm is $`O(n)`$, and for $`s>N`$ the desired lower bound holds immediately. Thus $`s=\Omega(N/n)`$, even if the number of available borrowed wires is unrestricted.
+At $`\eta=1/64`$, covering every target therefore requires $`(s+1)\log_2(n+s+2)=\Omega(N)`$. For $`s\le N`$ the logarithm is $`O(n)`$, and for $`s>N`$ the desired lower bound holds immediately. Thus $`s=\Omega(N/n)`$, even if the number of available borrowed wires is unrestricted.
 
 ## 8.5. Selecting a block of a truth table
 
@@ -149,17 +129,8 @@ $`O(K)`$ gates.
 
 Let $`A`$ add $`e_a`$ into $`Y`$ and let $`J`$ add $`e_b`$ into $`X`$ by
 [§7.3](07-depth.md#73-normalizing-the-indicator-with-three-blocks).
-Use the [four-corner identity](04-lookup.md#41-four-evaluations-cancel-the-unknown-banks)
-with $`F_c`$ as the bilinear operation. Run the following sequence in
-chronological order, continuing on the second line.
-
-```math
-\begin{aligned}
-&F_c,\ A,\ F_c^\dagger,\ J,\\
-&F_c,\ A^\dagger,\ F_c^\dagger,\ J^\dagger .
-\end{aligned}
-```
-
+Apply the [four-corner identity](04-lookup.md#41-four-evaluations-cancel-the-unknown-banks)
+with $`F_c`$ as the bilinear operation and $`A,J`$ as the shifts.
 The target gains $`e_a^{\mathsf T}D_c e_b=f(c,a,b)`$. The two indicator
 banks, selectors and helpers return exactly. There are four indicator
 visits in total. With an absolute constant $`a_0`$ large enough to

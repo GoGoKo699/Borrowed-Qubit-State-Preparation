@@ -7,12 +7,6 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-For a single component, use a filename pattern. For example, this runs the state preparation checks.
-
-```bash
-python -m unittest discover -s tests -p 'test_state_preparation.py' -v
-```
-
 After NumPy is installed the suite runs offline. The checks require no other repository, precomputed data, quantum SDK or accelerator. The [workflow](.github/workflows/validation.yml) runs the same tests on pull requests and pushes to the main branch.
 
 ## Generating a circuit
@@ -100,7 +94,7 @@ asymptotic quantum gate and depth bounds.
 
 ## Fixed-accuracy depth checks
 
-Run the two proof chapters separately with
+To run a single component, use a filename pattern. For the two fixed-accuracy chapters run
 
 ```bash
 python -m unittest discover -s tests -p 'test_fixed_depth.py' -v
@@ -113,10 +107,10 @@ The path test generates 960 circuits on three data qubits with one or two borrow
 
 ## Where the checks stop
 
-Exact integer, rational and permutation checks are supplemented with small floating-point complex matrices. Some tests substitute an operation's proved action. For instance the state tests use exact XORs, and the lookup tests use indicator shifts. The larger shifted-routing cases track selected payloads. Small instances check the full permutation. The workspace tests use completed bilinear operations and low-address lookups. The two-output error check models approximate vectors, and the Pauli tests verify finite reconstructions. Neither test supplies an asymptotic lower bound.
+The suite combines exact integer, rational and permutation checks with small floating-point matrices. These finite checks cannot establish asymptotic bounds or priority. The [proofs](paper/02-results.md) derive the resource bounds.
 
-The executable generator above targets **fixed error**. For variable precision, the tests exercise the filter rotations, dyadic coefficients and subspace identities directly. The translated-key check uses a reduced representation of the anticommutator, and the initialized check uses the resulting sign table. The joint-return tests compare the transfer formula and joint state for 36 isometries, including perturbed cases. The determinant examples use actual Clifford+T matrices. One discarded-helper example has all 15 nonempty principal minors nonzero. The comparison with its characteristic polynomial uses floating point. The separate resultant identity for that polynomial uses exact arithmetic. They do not implement the full variable-precision gate generator or the external fanout compilation.
-
-The suite tests finite instances. It cannot establish the asymptotic running time, count and depth bounds or certify priority. The [proof](paper/02-results.md) supplies the reasoning that connects the component identities to one circuit.
+* **Substituted operations.** The state tests assume exact XORs, the lookup tests assume indicator shifts, and the workspace tests use completed bilinear operations and low-address lookups. The two-output error check models approximate vectors. Shifted routing checks full permutations on small instances and selected payloads on larger ones.
+* **Variable precision.** The tests exercise individual operations. The translated-key test uses a reduced anticommutator representation and the initialized test starts from the sign table. The suite implements neither the full variable-precision generator nor the external fanout compilation.
+* **Joint return.** The transfer formula is compared with the joint state for 36 isometries, including perturbed cases. The determinant examples use actual Clifford+T matrices. One discarded-helper example has all 15 nonempty principal minors nonzero. The characteristic polynomial comparison uses floating point, while the resultant identity uses exact arithmetic.
 
 [Manuscript contents](README.md)

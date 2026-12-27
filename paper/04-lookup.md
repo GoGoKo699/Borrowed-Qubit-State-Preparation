@@ -15,10 +15,10 @@ for any $`2^p`$-bit bank $`Y`$, with all private helpers returned. We require li
 Let $`A`$ and $`B`$ translate separate banks $`Y,X`$ by $`u,v`$ respectively. Suppose $`P`$ adds a bilinear form $`L(Y,X)`$ to an arbitrary target bit. Execute
 
 ```math
-P,\ A,\ P,\ B,\ P,\ A^\dagger,\ P,\ B^\dagger .
+P,\ A,\ P^\dagger,\ B,\ P,\ A^\dagger,\ P^\dagger,\ B^\dagger .
 ```
 
-The target receives
+The completed XOR is self-inverse, so the target receives
 
 ```math
 \begin{aligned}
