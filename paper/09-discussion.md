@@ -16,9 +16,7 @@ Thus a clean supply gives exact lookup with constant T-depth, $`O(\sqrt M)`$ T g
 
 ## 9.2. Which bounds were already known?
 
-[Hopf Frame Compilation, Theorem 3](../REFERENCES.md#hopf-frame-compilation) gives exact Boolean lookup at the same T-depth and T-count orders. Sections 4–7 develop its signed-clock construction for this paper. The rectangular CNOT synthesis in §8.1 gives the scalar gate count directly. Sections 8.5–8.8 handle smaller budgets down to the output wires alone. The [source map](../PROVENANCE.md) separates the common ingredients from the direct state construction.
-
-[Gosset, Kothari and Wu](../REFERENCES.md#gkw) give optimal T-count for state preparation, including its dependence on accuracy. We use their sign-column method at fixed accuracy. The ten output qubits that select the columns also carry the final complex suffix. This lets the amplification error stay entirely within the output register.
+[Hopf Frame Compilation, Theorem 3](../REFERENCES.md#hopf-frame-compilation) supplies the signed-clock lookup at the same T-depth and T-count orders. [Gosset, Kothari and Wu](../REFERENCES.md#gkw) supply the sign-column method. The [source map](../PROVENANCE.md) traces these ingredients through the output reuse in §3 and the width-dependent synthesis in §8.
 
 [Low, Kliuchnikov and Schaeffer](../REFERENCES.md#lks), Appendix C, already give arbitrary-target lookup with $`O(\sqrt M)`$ T gates and dirty qubits. Their second tradeoff at $`b=\lambda=1`$ gives an ordinary-depth upper bound of $`O(\sqrt M+\log^2 M)`$ in our notation. Ordinary depth includes the intervening Cliffords. An upper bound on it cannot rule out shallow T-depth. Here the contribution is a simultaneous guarantee on T-depth, both counts and the state of the workspace.
 
@@ -38,9 +36,9 @@ In a general Clifford+T circuit, Hadamards between phase layers can create super
 
 At width $`\Theta(\sqrt N)`$, can one achieve constant T-depth with *only borrowed* auxiliary qubits and both optimal counts? More generally, can one remove the additive $`d(n)`$ in Theorem 3? The lower bound from the number of available T sites already matches the construction when $`N/W^2=\Omega(d(n))`$. It leaves a gap close to square-root width. Even an answer for exact scalar lookup would be informative. A positive answer there would transfer to state preparation through Section 3. A lower bound for that particular lookup would still leave other ways to prepare a state.
 
-[Theorem 4](02-results.md#25-deterministic-classical-preprocessing) bounds compilation time in terms of the explicit input table. That table already has $`2^n`$ entries. The clock searches have large constants, the Clifford networks may be deep and the fastest construction uses exponentially many borrowed qubits. An implementation for a particular device would also need to account for connectivity and the cost of Clifford layers. Theorem 1 prescribes a single vector at fixed error. It places no approximation requirement on the remaining columns of the output unitary.
+The [cubic separations](02-results.md#28-initialization-at-fixed-accuracy) leave this question open. Four layers suffice without gate caps, and the linear lower bound assumes much tighter Hadamard and T budgets than Theorem 1.
 
-The [cubic phase family](16-fixed-depth.md) gives a different fixed-error question. Without gate caps, exact operator return raises the typical minimum T-depth from one to four. With the [shared Hadamard and T budgets](17-gate-budgets.md), it rises from one to linear. The targets use only polynomially many gates. Neither conclusion rules out a constant-depth preparation of every target at the larger count budgets of Theorem 1.
+[Classical compilation](02-results.md#25-deterministic-classical-preprocessing) starts from an explicit table of $`2^n`$ amplitudes. The clock searches have large constants and the fastest construction uses exponentially many borrowed qubits. A device implementation must also account for connectivity and potentially deep Clifford layers.
 
 Can the initialization gap grow at fixed error when gate counts and width are free? [§16.6](16-fixed-depth.md#166-the-cost-of-one-clean-layer) rules out starting from an exact one-layer preparation with clean helpers returned to zero. Exact clean depth two is open. The [minor inequalities](13-lower-bounds.md#136-a-limit-of-the-minor-bounds) used for the one-qubit separation have a specific limitation here.
 

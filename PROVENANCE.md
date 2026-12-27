@@ -1,14 +1,10 @@
 # Source and scope
 
-This manuscript develops the state preparation result from [Hopf Frame Compilation at revision d4c1278](https://github.com/GoGoKo699/Hopf-Frame-Compilation/tree/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877). The links below identify mathematical antecedents. The proofs and checks in this repository have no runtime dependency on that project.
-
-The source revision is [v1.1.0](https://github.com/GoGoKo699/Hopf-Frame-Compilation/releases/tag/v1.1.0). The [bibliographic entry](REFERENCES.md#hopf-frame-compilation) uses the title of that version. Its signed-clock construction precedes this paper. The source links below remain fixed as the two manuscripts develop.
+The signed-clock construction comes from [Hopf Frame Compilation](REFERENCES.md#hopf-frame-compilation), [v1.1.0](https://github.com/GoGoKo699/Hopf-Frame-Compilation/releases/tag/v1.1.0) ([d4c1278](https://github.com/GoGoKo699/Hopf-Frame-Compilation/tree/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877)). The proofs and checks here have no runtime dependency on that project.
 
 ## What changed
 
 The [earlier statement](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/manuscript/PUBLICATION_SCOPE.md) prepares a state through a prescribed frame with one initialized ancilla and a joint error guarantee. [Theorem 1](paper/02-results.md#22-the-state-preparation-theorem) prescribes only the output vector. Its proof uses ten output qubits twice, keeps the residual amplitude in the output space and makes every auxiliary operation return its borrowed inputs exactly. The subsequent [layerwise frame proof](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/af5e0f0674431d78c748e9d78f464cf0629d69a0/docs/ZERO_CLEAN_FRAMES.md) uses our lookup and rotation lemmas on arbitrary inputs. It processes the levels sequentially. No proof here depends on that later result.
-
-The fixed-error state reduction uses only single-bit lookup. For this case a rectangular CNOT construction suffices to prove the total gate count. The broader frame constructions and research history remain in the source project.
 
 ## The workspace theorem
 
@@ -20,7 +16,7 @@ The fixed-error state reduction uses only single-bit lookup. For this case a rec
 
 ## Precision and initialization
 
-[Theorems 5 and 6](paper/02-results.md#26-precision-and-workspace) extend the [fixed-error paper](https://github.com/GoGoKo699/Borrowed-Qubit-State-Preparation/tree/6f8c1fa1a7571c06dcc29ab93dbf421d051876a5). The first four theorems and their verification code remain available. The new construction uses two amplitude filters at variable precision and compiles a table of actual algebraic words. The proofs include the following earlier ingredients.
+[Theorems 5 and 6](paper/02-results.md#26-precision-and-workspace) extend the [fixed-error paper](https://github.com/GoGoKo699/Borrowed-Qubit-State-Preparation/tree/6f8c1fa1a7571c06dcc29ab93dbf421d051876a5). The variable-precision construction uses two amplitude filters and a table of algebraic words.
 
 * [Section 11](paper/11-rotations.md) uses the [geometric Majorana source](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/docs/OPERATOR_SOURCE_COMPILER.md) for dyadic scalars on unknown wires. The paired centers bound both field embeddings before exact amplification and removal of the eight-bit key.
 * [Section 12](paper/12-word-lookup.md) specializes the [parallel bilinear word query](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob/d4c1278b6dfa73f239ae7bb9055ce597f8c7d877/research/depth/PARALLEL_BILINEAR_WORD_QUERY.md) to stacked binary matrices and combines it with the indicator and rectangular shear of this paper.

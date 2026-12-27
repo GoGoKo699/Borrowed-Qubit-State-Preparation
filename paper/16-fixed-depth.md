@@ -330,16 +330,12 @@ $`V=C' E'_3 R_* E_1`$.
 at most $`12n`$ Hermitian Paulis. Include the ordered axes of
 $`E_1,E'_3`$ with their rotation signs, the basis of $`L`$, and the
 inverse images under $`C'`$ of the $`2n`$ output Pauli generators.
-Record pairwise commutation bits and a basis for the selections whose
-ordered product is a data Z string times borrowed identity up to phase.
-For each basis selection record that phase.
-
-On zero data and maximally mixed borrowed input, each selected product
-has expectation zero outside this subspace. Inside, its expectation is
-the phase recovered by multiplying basis products and commuting back
-into order. Expanding the rotations, including the recovered $`R_*`$,
-therefore gives every data Pauli expectation. These determine the
-output ray by exact return. The tensor takes at most $`9d^2`$ bits,
+On zero data and maximally mixed borrowed input, the kernel of
+§13.1 selects exactly the data Z strings times borrowed identity
+up to phase. Its basis, phases and commutation bits recover all
+product expectations. Expand the rotations, including the recovered
+$`R_*`$, to obtain every data Pauli expectation and hence the output
+ray by exact return. The tensor takes at most $`9d^2`$ bits,
 the commutations and selection basis at most $`216n^2`$ more, and
 signs, phases and dimensions $`O(n)`$ bits. This proves the counting
 lemma.

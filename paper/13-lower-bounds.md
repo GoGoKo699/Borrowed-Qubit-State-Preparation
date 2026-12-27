@@ -27,47 +27,41 @@ circuit sees $`n+a`$ zero wires and $`b`$ maximally mixed wires, where
 $`a+b=B`$ after padding with idle wires. Contractivity gives output trace
 distance at most $`\epsilon`$. This step alone requires no return promise.
 
-A ball of pure states of trace radius $`u`$ about a fixed ray has Haar
-probability $`u^{2(N-1)}`$. The squared overlap has the
-$`\mathrm{Beta}(1,N-1)`$ distribution. If any pure state lies within
-$`\epsilon`$ of a given mixed output, all such states lie within $`2\epsilon`$
-of that one. A record specifying the output therefore succeeds on a set of
-measure at most
+If any pure state lies within $`\epsilon`$ of a given mixed output,
+all such states lie within $`2\epsilon`$ of that one. By the
+[Haar cap calculation](08-counts.md#84-worst-case-lower-bounds),
+each record specifying the output thus covers measure at most
 
 ```math
 (2\epsilon)^{2(N-1)}\le 2^{-5A/6}
 ```
 
-for $`k\ge6`$. Adapt the records of
-[§8.9](08-counts.md#89-a-common-hard-target-across-budgets) to this input.
+for $`k\ge6`$. The [records of §8.9](08-counts.md#89-a-common-hard-target-across-budgets)
+still determine the reduced output, with the following bit costs
+for at most $`s`$ gates or at most $`t`$ T gates.
 
-* For $`q\le\sqrt A`$ record the input type of each helper. Move the
-  Cliffords to the end, then record the signed axes of the $`t`$ Pauli
-  rotations and the inverse Clifford images of the $`2n`$ output
-  generators. This takes $`O(q(t+2n))`$ bits, including the types.
-* For all larger widths together record pairwise commutation bits and a
-  basis of the kernel of the map sending a binary selection of factors
-  to the product's X mask on **all** sites and Z mask on **borrowed** sites.
-  We store only the basis. A product has nonzero expectation precisely
-  in this kernel. It is then diagonal and acts as identity on the mixed wires up to a phase.
-  Store that phase on the zero string for each basis product. Multiplying
-  them and restoring the order using commutation bits recovers every
-  expectation in the Pauli expansion from $`O((t+2n)^2)`$ bits.
+| Record | Fixed width $`q\le\sqrt A`$ | All larger widths together |
+| --- | --- | --- |
+| Elementary word | $`O((s+1)\log(q+2))`$ | $`O((s+1)\log(n+2s+2))`$ |
+| Pauli rotations and output generators | $`O(q(t+2n))`$ | $`O((t+2n)^2)`$ |
 
-The first record has fewer than $`A/2`$ bits for $`t\le cA/q`$, and the second
-for $`t\le c\sqrt A`$, with $`c>0`$ small and $`A`$ large. Here
-$`n/\sqrt A=o(1)`$ uniformly as $`A\to\infty`$.
+Record one input-type bit per used helper in the elementary word
+and per helper in the fixed-width Pauli list. For the compressed
+Pauli record, a product now has nonzero expectation exactly when
+its X mask vanishes on **all** sites and its Z mask vanishes on
+**borrowed** sites. These selections form a binary kernel.
+Store a basis with its phases on the zero string. Each basis product acts
+trivially on the mixed wires up to phase. As in §8.9, multiplying
+basis products and using the commutation bits to restore order
+recovers every required expectation independently of width.
 
-For $`s`$ elementary gates, record the word in $`O((s+1)\log(q+2))`$ bits at
-small widths. Include one input-type bit per used helper.
-At large widths rename auxiliary wires by first use. At most
-$`2s`$ occur, so replace $`q`$ in the logarithm by $`n+2s`$. For $`s\le A`$
-this logarithm is $`O(\log(\sqrt A+2))`$. The same cap estimate excludes
-$`s\le c'A/\log(W_k+2)`$ for small enough $`c'>0`$.
-
-A union over the two counts, at most $`\sqrt A`$ narrow widths and one
-unrestricted record per count leaves exceptional measure $`2^{-\Omega(A)}`$.
-Thus
+For $`s\le cA/\log(W_k+2)`$ or $`t\le cA/W_k`$ the corresponding
+record uses fewer than $`A/2`$ bits for sufficiently small absolute
+$`c>0`$ and large $`A`$. Indeed $`n=o(\sqrt A)`$ uniformly, and for
+$`s\le A`$ we have $`\log(n+2s+2)=O(\log(\sqrt A+2))`$. A union
+over the two counts, at most $`\sqrt A`$ narrow widths and one
+unrestricted record per count leaves exceptional measure
+$`2^{-\Omega(A)}`$. Thus
 
 ```math
 \begin{aligned}
