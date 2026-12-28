@@ -87,8 +87,10 @@ asymptotic quantum gate and depth bounds.
 | [§13.6. Minor allowances](tests/test_precision_bounds.py) | Exact exponent tails at selected widths through 512 outputs and the two-reflection denominator bound |
 | [§14. Initialized rotation](tests/test_precision_words.py) | Both threshold endpoints and amplification with 32 lanes and 2,048 comparison labels |
 | §15. Coherent loading | [Literal row phases](tests/test_precision_filters.py) for a superposed address entangled with a reference and [address characters](tests/test_width_counting.py) of compressed Pauli products on a mixed borrowed wire |
-| [§16. CCZ and clean conversion](tests/test_fixed_depth.py) | CCZ Pauli biases, 9,360 overlap ranks, the four mask layers and 32,906 parity subsets in up to four variables |
+| [§16. CCZ and clean conversion](tests/test_fixed_depth.py) | CCZ Pauli biases, 9,360 overlap ranks, both signed mask schedules on every input and 32,906 parity subsets in up to four variables |
 | [§§16.3–16.4. Three layers](tests/test_fixed_depth.py) | Exact search over all signed two-qubit layer triples, plus a three-qubit example where the middle axes swap |
+| [§§16.7–16.10. Mixed work and Bell return](tests/test_helper_bounds.py) | Five-wire projection counterexample, exact probe displacement, reference transpose, Pauli twirl, mismatch ranks, quadratic means and Fourier signs at the three cuts |
+| [§16.11. Complementary bases](tests/test_helper_bounds.py) | Z and X scores with data leakage, the missing Pauli weights, and the triple with perfect mixed return but Bell probability $`9/16`$ |
 | [§17. Gate budgets](tests/test_gate_budgets.py) | 65,536 third differences, bias inequalities, cut ranks, reindexed Bell overlaps against direct evolution, and the seven- and eight-gate CCZ schedules |
 | [Manuscript navigation](tests/test_documents.py) | Internal links and heading anchors, chapter order and Markdown math delimiters |
 
@@ -98,10 +100,13 @@ To run a single component, use a filename pattern. For the two fixed-accuracy ch
 
 ```bash
 python -m unittest discover -s tests -p 'test_fixed_depth.py' -v
+python -m unittest discover -s tests -p 'test_helper_bounds.py' -v
 python -m unittest discover -s tests -p 'test_gate_budgets.py' -v
 ```
 
 After the Cliffords are moved to the output, there are 211 signed layers on two qubits, including the empty layer. Of the $`211^3`$ triples, 50,599 map both borrowed generators to Paulis and hence admit a final Clifford restoring that qubit. None permutes the middle axes nontrivially. The separate three-qubit circuit exercises that possibility.
+
+The five-wire example recovers two pure outputs even though the first-layer tensor need not vanish when its first argument lies in the constraint direction. This checks why §16.7 uses separate lifts in just the last two slots. For §16.10 a six-pair case attains the mismatch rank bound, and all 4,096 choices of masks and affine offsets test the quadratic mean. In §16.11 a Y error shows that the upper score inequality can be strict.
 
 The path test generates 960 circuits on three data qubits with one or two borrowed wires. It compares the reindexed sum with direct evolution whenever all required endpoints are reachable. This includes multiple paths per endpoint and cuts where the borrowed rank drops. Both calculations use exact integer coefficients in the eighth-root basis. Reachability alone gives no guarantee of accuracy.
 

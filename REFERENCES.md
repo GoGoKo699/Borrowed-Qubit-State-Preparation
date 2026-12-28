@@ -90,13 +90,20 @@ Pei Yuan and Shengyu Zhang, [Optimal (controlled) quantum state preparation and 
 
 * Cody Jones, [Novel constructions for the fault-tolerant Toffoli gate](https://arxiv.org/abs/1212.5069), §II. The four-T Toffoli construction is background for the phase correction in [§16.1](paper/16-fixed-depth.md#161-one-initialized-qubit-per-ccz-state). Our task there is to prepare a product of CCZ states without measurements.
 * Matthew Amy, Dmitri Maslov and Michele Mosca, [Polynomial-time T-depth Optimization of Clifford+T circuits via Matroid Partitioning](https://arxiv.org/abs/1303.2042). See the scheduling of linear Boolean functions in a phase polynomial. [§17.1](paper/17-gate-budgets.md#171-scheduling-a-minimum-list) needs only a sequence of independent subsets.
+* Earl T. Campbell and Mark Howard, [A unified framework for magic state distillation and multi-qubit gate-synthesis with reduced resource cost](https://arxiv.org/pdf/1606.01904#page=16), Example III.3, Eq. (112). Their synthesis matrix for $`\mathrm{CCZ}\otimes T`$ supplies the seven columns used in [§16.2](paper/16-fixed-depth.md#162-parity-lists-for-cubic-phases). We schedule them on mixed triples and keep track of the residual work phase.
 * Luke Heyfron and Earl T. Campbell, [An Efficient Quantum Compiler that reduces T count](https://arxiv.org/pdf/1712.01557), Eqs. (7) and (11). The signature tensor records phases modulo diagonal Cliffords. Compare the commuting rotations in [§16.4](paper/16-fixed-depth.md#164-counting-the-commuting-phases) and the repeated differences in [§17.4](paper/17-gate-budgets.md#174-allowing-extra-hadamards).
+
+## Testing the helpers
+
+* Junjie Chen, Yuxuan Yan and You Zhou, [Magic of quantum hypergraph states](https://arxiv.org/pdf/2308.01886#page=7), Definition 3. The [cubic ensemble](paper/02-results.md#28-initialization-at-fixed-accuracy) is the random three-uniform hypergraph ensemble with edge probability one half.
+* Bonan Su, Li Zhou, Yuan Feng and Mingsheng Ying, [Borrowing Dirty Qubits in Quantum Programs](https://arxiv.org/pdf/2508.17190#page=9), Theorem 6.1. Compare the Bell test for exact uncomputation with a spanning set of other inputs. [§16.8](paper/16-fixed-depth.md#168-three-layers-with-a-reference) fixes one data input and allows error.
+* Holger F. Hofmann, [Complementary classical fidelities as an efficient criterion for the evaluation of experimentally realized quantum operations](https://arxiv.org/abs/quant-ph/0409083), Eqs. (15)–(16). [§16.11](paper/16-fixed-depth.md#1611-complementary-bases) applies the complementary-basis bound to the target component of the circuit, retaining the probability of the data outcome.
 
 ## Lampert
 
 Amichai Lampert, [Slice rank and analytic rank for trilinear forms](https://arxiv.org/html/2404.19704v2), Theorem 1.2.
 
-For trilinear forms over any finite field, this theorem bounds slice rank in terms of analytic rank. [§17.4](paper/17-gate-budgets.md#174-allowing-extra-hadamards) applies it over the binary field when additional Hadamards permit interfering paths. The [minimum-Hadamard argument](paper/17-gate-budgets.md#173-the-price-at-the-hadamard-minimum) is elementary.
+For trilinear forms over any finite field, this theorem bounds slice rank in terms of analytic rank. [§§16.9–16.10](paper/16-fixed-depth.md#169-pairing-the-central-parities) use it for the central parities and for packing biased differences of cubics. [§17.4](paper/17-gate-budgets.md#174-allowing-extra-hadamards) applies it over the binary field when additional Hadamards permit interfering paths. The [minimum-Hadamard argument](paper/17-gate-budgets.md#173-the-price-at-the-hadamard-minimum) is elementary.
 
 ## Counting and arithmetic
 

@@ -17,6 +17,9 @@ calculation and [§11.7](11-rotations.md#117-exact-amplification-and-return-of-t
 removes the zero key in rotation synthesis. For comparison,
 [Section 14](14-initialization.md) explicitly supplies initialized helpers.
 The lower bounds below specify which wires may be discarded.
+[Theorem 8](#28-initialization-at-fixed-accuracy) also considers a
+separate task in which only a jointly maximally mixed register is supplied
+and no reference is tested.
 
 Every table, controlled operation and inverse is implemented and charged. No measurement, postselection, reset, supplied oracle, special input state or hardware memory access is available. The circuit depends on the target. Theorem 4 bounds the classical cost of generating it from a finite amplitude table.
 
@@ -312,8 +315,8 @@ make no matching optimality claim for it.
 
 Fix the error at $`1/64`$ and vary the number of output qubits. The next
 three results use the native layers of §2.1. Every upper bound here
-prepares the target exactly and restores the helpers. The lower bounds
-allow output trace distance $`1/64`$, hence also the vector error of
+prepares the target exactly and meets its stated return condition.
+The lower bounds allow output trace distance $`1/64`$, hence also the vector error of
 Theorem 1. We specify the return test separately in each case.
 
 **Theorem 7 (one clean qubit per CCZ state).** Let
@@ -344,25 +347,56 @@ f(x)&=\bigoplus_{i\lt j\lt l} c_{ijl}x_ix_jx_l,\\
 \end{aligned}
 ```
 
-**Theorem 8 (one layer versus four).** Except for a fraction at most
-$`2^{-\binom n3+O(n^2)}`$ of these cubics, the minimum T-depth is one with
-initialized helpers and four with borrowed helpers alone. The borrowed
-lower bound assumes **operator return** $`V=U\otimes I_b`$ on all inputs
-and places no restriction on width or gate counts. Both depths are attained
-with $`O(n^2)`$ helpers and T gates and $`O(n^3/\log n)`$ elementary gates.
-The total gate order is optimal for typical cubics.
+**Theorem 8 (one, three and four layers).** With probability
+$`1-2^{-\Omega(n^3)}`$ over $`f`$, the following minima hold simultaneously.
+Start the $`n`$ outputs at zero. In each row minimize over all finite
+numbers of helpers of that kind alone, with no gate-count caps.
 
-The factor four is sharp across exact single-layer clean preparations.
-If a layer with $`t`$ phase gates, surrounded by Cliffords, prepares
-$`|\psi\rangle|0^a\rangle`$ exactly, at most four layers, $`4t`$ borrowed
-wires and $`15t`$ phase gates suffice for $`|\psi\rangle`$ with operator
-return. See [Section 16](16-fixed-depth.md).
+| Helpers | Systems tested at trace distance $`1/64`$ | Minimum T-depth |
+| --- | --- | --- |
+| Initialized to zero | Output alone | 1 |
+| Jointly maximally mixed | Output alone, even discarding all helpers | 3 |
+| Halves of Bell pairs | Output and all original pairs jointly | 4 |
+
+The last two rows have identical physical inputs. In the third row the
+reference halves are inaccessible and the [joint test](#26-precision-and-workspace)
+uses just the prescribed zero input on the output register. For some
+absolute $`\gamma\gt0`$, every circuit of T-depth at most three in that row
+has joint target probability at most $`2^{-\gamma n}`$ on the same
+typical set. See the [mixed-work bound](16-fixed-depth.md#167-two-layers-with-mixed-helpers)
+and the [reference bound](16-fixed-depth.md#168-three-layers-with-a-reference).
+
+[All three constructions](16-fixed-depth.md#162-parity-lists-for-cubic-phases)
+are exact. They respectively restore all zeros, return the whole mixed
+register in product with the target, and implement $`V=U\otimes I_b`$
+on all inputs. Each uses $`O(n^2)`$ helpers and T gates and
+$`O(n^3/\log n)`$ elementary gates. The total gate order is optimal for
+typical cubics. Under **operator return** the one-versus-four comparison
+has the sharper exceptional fraction $`2^{-\binom n3+O(n^2)}`$
+by [§16.5](16-fixed-depth.md#165-packing-the-cubic-targets).
+
+Both replacement depths are sharp across
+[exact one-layer clean preparations](16-fixed-depth.md#166-the-cost-of-one-clean-layer).
+If one layer of $`t`$ phase gates surrounded by Cliffords prepares
+$`|\psi\rangle|0^a\rangle`$ exactly, three layers with $`3t`$ mixed
+wires and $`7t`$ phase gates suffice with mixed return. Four layers
+with $`4t`$ borrowed wires and $`15t`$ phase gates suffice with operator
+return.
+
+**Corollary (complementary bases).** Prepare a uniform helper string
+in a uniformly chosen basis, all Z or all X. Use a fixed circuit given
+neither choice. Test the target and require every helper to reproduce
+its input bit in the chosen basis. For the same typical cubics the supremum
+of mean success with at most three layers lies between $`1/2`$ and
+$`(1+2^{-\gamma n})/2`$. Four layers attain one.
+[Proof in §16.11](16-fixed-depth.md#1611-complementary-bases).
 
 **Theorem 9 (depth under shared gate budgets).** Write $`h`$ for the
 number of Hadamards and $`t`$ for the T-count of the scheduled circuit.
 Let $`\tau=\tau(f)`$ be the minimum number of
 [signed linear parities](16-fixed-depth.md#162-parity-lists-for-cubic-phases)
-representing $`4f`$ modulo eight up to a diagonal Clifford. In both models
+representing $`4f`$ modulo eight up to a diagonal Clifford. Compare only
+initialized and reference-preserving borrowed helpers here. In both models
 the smallest achievable $`h`$ is $`n`$, and at that minimum the smallest
 $`t`$ is $`\tau`$. Initialized helpers must return to zero exactly.
 The borrowed lower bounds need only the [joint test](#26-precision-and-workspace)
@@ -379,9 +413,9 @@ $`\tau=\Theta(n^2)`$ and the respective minimum depths satisfy
 
 ```math
 \begin{aligned}
-D_{\rm clean}&=1,\\
-D_{\rm borrowed}&=\Omega\!\left(\frac{n^2}{n(K+1)+s}\right),\\
-D_{\rm borrowed}&=O(n).
+D_{\mathrm{clean}}&=1,\\
+D_{\mathrm{borrowed}}&=\Omega\!\left(\frac{n^2}{n(K+1)+s}\right),\\
+D_{\mathrm{borrowed}}&=O(n).
 \end{aligned}
 ```
 
