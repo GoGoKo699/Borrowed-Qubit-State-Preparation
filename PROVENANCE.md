@@ -25,9 +25,10 @@ The [earlier statement](https://github.com/GoGoKo699/Hopf-Frame-Compilation/blob
 
 ## Initialization at fixed accuracy
 
-[Theorems 7–9](paper/02-results.md#28-initialization-at-fixed-accuracy) hold the error fixed while the target grows. The CCZ and cubic phase arguments combine [parallel parity phases](REFERENCES.md#circuit-ingredients) and [phase-polynomial methods](REFERENCES.md#phase-polynomials-and-scheduling) with two different restrictions on borrowed circuits.
+[Theorems 7–9](paper/02-results.md#28-initialization-at-fixed-accuracy) hold the error fixed while the target grows. The CCZ and cubic phase arguments combine [parallel parity phases](REFERENCES.md#circuit-ingredients) and [phase-polynomial methods](REFERENCES.md#phase-polynomials-and-scheduling) with different tests of the work register.
 
-* [Section 16](paper/16-fixed-depth.md) compresses three layers under full operator return, then uses the Pauli relations of §13.1. The four-layer simulation assumes exact clean preparation and exact zero return.
+* [§§16.3–16.6](paper/16-fixed-depth.md#163-three-layers-with-exact-return) retain the [earlier one-versus-four bound](https://github.com/GoGoKo699/Borrowed-Qubit-State-Preparation/blob/4c28a155471e461e75ba60279fbda2743103633a/paper/02-results.md#28-initialization-at-fixed-accuracy) with its sharper exceptional fraction under operator return. Both conversions start from an exact one-layer preparation with all clean helpers returned to zero.
+* [§16.7](paper/16-fixed-depth.md#167-two-layers-with-mixed-helpers) counts near-pure outputs with unlimited discarded mixed work. The matching schedule uses the [Campbell–Howard columns](REFERENCES.md#phase-polynomials-and-scheduling). [§§16.8–16.10](paper/16-fixed-depth.md#168-three-layers-with-a-reference) bound three-layer success on one entangled input without assuming operator return. The [complementary-basis test](REFERENCES.md#testing-the-helpers) transfers that bound to product inputs.
 * [Section 17](paper/17-gate-budgets.md) bounds the number of independent borrowed inputs entering phase gates by reindexing the joint overlap. [Lampert's bound](REFERENCES.md#lampert) controls the effect of extra Hadamards.
 
 A separate [application to Haar-typical targets](paper/09-discussion.md#95-a-conditional-lower-bound-for-typical-states) uses the [signed-law theorem](REFERENCES.md#signed-correlations) from a later frame revision as an external premise. The fixed-accuracy separations are independent of this application.

@@ -29,17 +29,19 @@ At error $`1/64`$ and $`\Theta(\sqrt N)`$ borrowed qubits, [Theorem 1](paper/02-
 
 ## What does initialization buy at fixed accuracy?
 
-Compare the minimum T-depth at error $`1/64`$. The last two rows use the same state, with equal magnitudes and signs $`(-1)^{f(x)}`$ for a typical homogeneous cubic $`f`$ on $`n`$ bits.
+For almost every homogeneous cubic $`f`$, prepare the equal superposition with signs $`(-1)^{f(x)}`$. [Theorem 8](paper/02-results.md#28-initialization-at-fixed-accuracy) gives three sharp minimum T-depths at trace error $`1/64`$, with unlimited helper width and no gate-count caps.
 
-| Target and gate budget | Initialized | Borrowed only |
+| Initial helpers | What the verifier checks | T-depth |
 | --- | --- | --- |
-| [CCZ states](paper/16-fixed-depth.md#161-one-initialized-qubit-per-ccz-state), no gate caps | 1 layer with one helper per copy | 2 layers |
-| [Typical cubic phase state](paper/16-fixed-depth.md), no gate caps | 1 | 4 |
-| [Same cubic, shared budgets](paper/17-gate-budgets.md) | 1 | $`\Theta(n)`$ |
+| Zeros | Output | **1** |
+| [Jointly maximally mixed](paper/16-fixed-depth.md#167-two-layers-with-mixed-helpers) | Output, even if all work is discarded | **3** |
+| [Halves of Bell pairs](paper/16-fixed-depth.md#168-three-layers-with-a-reference) | Output and the original pairs together | **4** |
 
-The four-layer lower bound requires exact borrowed return on all inputs. [Four layers suffice](paper/16-fixed-depth.md#166-the-cost-of-one-clean-layer) for any exact one-layer initialized preparation that restores its helpers.
+The circuit sees the same input in the last two rows. Three layers can restore the entire mixed register exactly and still change its correlations with a reference. In the [complementary-basis test](paper/16-fixed-depth.md#1611-complementary-bases), a hidden random string arrives in either the Z or X basis. The output and every returned bit must pass together. The best three-layer score tends to one half. Four layers score one.
 
-In both models the minimum Hadamard count is $`n`$. At that minimum the least T-count is $`\tau(f)`$. The last row allows $`O(1)`$ additional Hadamards and $`O(n)`$ additional T gates.
+[Three and four layers suffice](paper/16-fixed-depth.md#166-the-cost-of-one-clean-layer) for any exact one-layer initialized preparation that restores its helpers, with mixed and operator return respectively. For [products of CCZ states](paper/16-fixed-depth.md#161-one-initialized-qubit-per-ccz-state), one layer requires one initialized helper per copy and two layers need none.
+
+**With shared gate budgets**, the same cubic has depth one with initialization and [linear depth with borrowing](paper/17-gate-budgets.md). In both models the minimum Hadamard count is $`n`$. At that minimum the least T-count is $`\tau(f)`$. The linear separation tolerates $`O(1)`$ additional Hadamards and $`O(n)`$ additional T gates.
 
 ## A single qubit exhibits the separation
 

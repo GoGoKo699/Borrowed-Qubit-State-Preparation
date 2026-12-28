@@ -1,4 +1,4 @@
-"""Exact checks of the CCZ threshold and the one-versus-four gap in §16."""
+"""Exact checks of the CCZ threshold and the 1–3–4 separation in §16."""
 
 from collections import Counter, defaultdict
 from itertools import combinations, product
@@ -56,14 +56,22 @@ class PhaseTests(unittest.TestCase):
             counts[abs(value)] += 1
         self.assertEqual(counts, {0: 35, 4: 28, 8: 1})
 
-    def test_four_mask_layers(self):
-        layers = [(1, 2, 4, 8), (3, 6, 12, 11), (5, 10, 7, 14), (15, 13, 9)]
-        masks = [v for layer in layers for v in layer]
-        self.assertEqual(sorted(masks), list(range(1, 16)))
-        for layer in layers:
-            self.assertEqual(len(span(layer)), 1 << len(layer))
-        for u, z in product(range(2), range(16)):
-            self.assertEqual(-sum(u ^ bit(v, z) for v in masks) % 8, u)
+    def test_signed_mask_layers(self):
+        schedules = {
+            3: [(1, 2, 4), (3, 5, 7), (6,)],
+            4: [(1, 2, 4, 8), (3, 6, 12, 11), (5, 10, 7, 14), (15, 13, 9)],
+        }
+        for width, layers in schedules.items():
+            d = 1 << width
+            self.assertEqual(len(layers), width)
+            masks = [v for layer in layers for v in layer]
+            self.assertEqual(sorted(masks), list(range(1, d)))
+            for layer in layers:
+                self.assertEqual(len(span(layer)), 1 << len(layer))
+            for sign, u, z in product((-1, 1), range(2), range(d)):
+                exponent = -sign * sum(u ^ bit(v, z) for v in masks)
+                residual = 4 if width == 3 and z else 0
+                self.assertEqual((exponent - sign*u) % 8, residual)
 
     def test_overlap_rank(self):
         cases = 0
